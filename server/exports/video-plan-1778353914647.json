@@ -1,0 +1,54 @@
+{
+  "exportId": 1778353914647,
+  "title": "single parent finding the new dating app \n",
+  "selectedOption": {
+    "id": "funny",
+    "title": "😂 Funny Social Ad",
+    "angle": "Funny, casual, social-media friendly",
+    "script": [
+      "If single parent finding the new dating app \n has been stressing you out, same.",
+      "You could keep struggling... or you could use this.",
+      "It does the hard part while you look like a genius.",
+      "Honestly, your future self is already clapping.",
+      "Try it before your old way embarrasses you again."
+    ]
+  },
+  "format": "vertical",
+  "size": "1080x1920",
+  "duration": "30-60 seconds",
+  "script": [
+    "If single parent finding the new dating app \n has been stressing you out, same.",
+    "You could keep struggling... or you could use this.",
+    "It does the hard part while you look like a genius.",
+    "Honestly, your future self is already clapping.",
+    "Try it before your old way embarrasses you again."
+  ],
+  "scenes": [
+    {
+      "text": "If single parent finding the new dating app \n has been stressing you out, same.",
+      "duration": 5,
+      "image": ""
+    },
+    {
+      "text": "You could keep struggling... or you could use this.",
+      "duration": 5,
+      "image": ""
+    },
+    {
+      "text": "It does the hard part while you look like a genius.",
+      "duration": 5,
+      "image": ""
+    },
+    {
+      "text": "Honestly, your future self is already clapping.",
+      "duration": 5,
+      "image": ""
+    },
+    {
+      "text": "Try it before your old way embarrasses you again.",
+      "duration": 5,
+      "image": ""
+    }
+  ],
+  "status": "video-plan-created"
+}

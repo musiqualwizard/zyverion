@@ -1,0 +1,41 @@
+{
+  "appName": "V-Stack LLM",
+  "company": "Digiscope",
+  "product": "V-Stack LLM",
+  "assistant": "Nova",
+  "backend": "localhost:5000",
+  "version": "7.0",
+
+  "openaiApiKey": "OPENAI_API_KEY_REMOVED",
+
+  "elevenLabsApiKey": "",
+  "elevenLabsVoiceId": "21m00Tcm4TlvDq8ikWAM",
+
+  "n8nWebhookUrl": "",
+
+  "imageProvider": "openai",
+
+  "videoProvider": "kling",
+
+  "defaultAdLength": "30",
+
+  "klingAccessKey": "AkkrmrgFAdLMTNJMG3dTyk4RPQdDnkDg",
+
+  "klingSecretKey": "bNMrMkbTpEfL3kfYJfKaNyMQyJJQdEy4",
+
+  "klingBaseUrl": "https://api.klingai.com",
+
+  "klingGeneratePath": "/v1/videos/text2video",
+
+  "klingImageGeneratePath": "/v1/videos/image2video",
+
+  "klingStatusPath": "/v1/videos/{taskId}",
+
+  "klingModel": "kling-v1",
+
+  "klingQuality": "360p",
+
+  "klingAspectRatio": "9:16",
+
+  "klingDuration": 5
+}

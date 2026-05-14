@@ -1,0 +1,1004 @@
+import { useState } from "react";
+
+const API = "http://localhost:5000";
+
+const zynkroIdeas = [
+  "Zynkro dating app for single parents who are tired of wasting time on people who do not understand parenting",
+  "Zynkro helps single moms and single dads meet serious people who respect family, schedules, and real life",
+  "Zynkro is a premium dating app built for single parents, with real profiles, better matches, messaging, video calls, and safety-first features",
+  "Zynkro is for single parents who want love without games, drama, or people who do not understand kids come first",
+];
+
+const campaignAngles = [
+  { id: "", label: "🎲 Random Best Angle" },
+  { id: "viral", label: "🔥 Viral Hook" },
+  { id: "pain", label: "😤 Pain Point" },
+  { id: "luxury", label: "💎 Premium Brand" },
+  { id: "funny", label: "😂 Funny Social" },
+  { id: "direct", label: "🎯 Direct Sales" },
+];
+
+export default function AdStudio() {
+  const [idea, setIdea] = useState(zynkroIdeas[0]);
+  const [optionId, setOptionId] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [activeStep, setActiveStep] = useState("");
+  const [adData, setAdData] = useState(null);
+  const [videoPlan, setVideoPlan] = useState(null);
+  const [proImages, setProImages] = useState(null);
+  const [proClips, setProClips] = useState(null);
+  const [renderedVideo, setRenderedVideo] = useState(null);
+  const [fullPackage, setFullPackage] = useState(null);
+  const [referenceImage, setReferenceImage] = useState(null);
+  const [error, setError] = useState("");
+
+  function resetOutputs() {
+    setRenderedVideo(null);
+    setProImages(null);
+    setProClips(null);
+    setVideoPlan(null);
+    setFullPackage(null);
+  }
+
+  async function requestJson(endpoint, payload) {
+    const res = await fetch(`${API}${endpoint}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      throw new Error(data.error || data.message || `Request failed: ${endpoint}`);
+    }
+
+    return data;
+  }
+
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadReferenceImage(file) {
+    try {
+      if (!file) return;
+
+      setLoading(true);
+      setActiveStep("Uploading reference image...");
+      setError("");
+
+      const base64 = await fileToBase64(file);
+      const data = await requestJson("/api/upload-reference", {
+        fileName: file.name,
+        mimeType: file.type,
+        base64,
+      });
+
+      const uploaded = {
+        imageUrl: data.imageUrl || data.referenceImageUrl,
+        referenceImageUrl: data.referenceImageUrl || data.imageUrl,
+        fileName: data.fileName,
+        filePath: data.filePath,
+      };
+
+      setReferenceImage(uploaded);
+
+      if (adData) {
+        setAdData({
+          ...adData,
+          referenceImageUrl: uploaded.referenceImageUrl,
+          uploadedReference: uploaded,
+        });
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setActiveStep("");
+    }
+  }
+
+  async function generateAd() {
+    try {
+      if (!idea.trim()) throw new Error("Type a Zynkro ad idea first.");
+
+      setLoading(true);
+      setActiveStep("Generating Zynkro ad campaign...");
+      setError("");
+      resetOutputs();
+
+      const data = await requestJson("/api/generate-ad", {
+        idea,
+        optionId: optionId || undefined,
+        referenceImageUrl: referenceImage?.referenceImageUrl || "",
+      });
+
+      setAdData({
+        ...data,
+        referenceImageUrl: referenceImage?.referenceImageUrl || data.referenceImageUrl || "",
+        uploadedReference: referenceImage,
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setActiveStep("");
+    }
+  }
+
+  async function createVideoPlan() {
+    try {
+      if (!adData) throw new Error("Generate an ad first.");
+
+      setLoading(true);
+      setActiveStep("Creating video plan...");
+      setError("");
+
+      const data = await requestJson("/api/export/video-plan", { adData });
+      setVideoPlan(data.videoPlan);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setActiveStep("");
+    }
+  }
+
+  async function generateProImages() {
+    try {
+      if (!adData) throw new Error("Generate an ad first.");
+
+      setLoading(true);
+      setActiveStep("Generating pro image prompts/assets...");
+      setError("");
+
+      const data = await requestJson("/api/pro/generate-images", {
+        adData: {
+          ...adData,
+          referenceImageUrl: referenceImage?.referenceImageUrl || adData.referenceImageUrl || "",
+          uploadedReference: referenceImage,
+        },
+        referenceImageUrl: referenceImage?.referenceImageUrl || adData.referenceImageUrl || "",
+      });
+      setProImages(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setActiveStep("");
+    }
+  }
+
+  async function generateProClips() {
+    try {
+      if (!adData) throw new Error("Generate an ad first.");
+
+      setLoading(true);
+      setActiveStep("Generating Kling/video clip prompts...");
+      setError("");
+
+      const data = await requestJson("/api/pro/generate-video-clips", { adData });
+      setProClips(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setActiveStep("");
+    }
+  }
+
+  async function renderProVideo() {
+    try {
+      if (!adData) throw new Error("Generate an ad first.");
+
+      setLoading(true);
+      setActiveStep("Rendering downloadable MP4...");
+      setError("");
+
+      const data = await requestJson("/api/render-pro-video", {
+        adData: {
+          ...adData,
+          referenceImageUrl: referenceImage?.referenceImageUrl || adData.referenceImageUrl || "",
+          uploadedReference: referenceImage,
+        },
+        images: proImages?.images || [],
+        script: adData?.script || [],
+      });
+
+      setRenderedVideo(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setActiveStep("");
+    }
+  }
+
+  async function generateFullPackage() {
+    try {
+      if (!idea.trim()) throw new Error("Type a Zynkro ad idea first.");
+
+      setLoading(true);
+      setActiveStep("Creating full Zynkro ad package...");
+      setError("");
+      resetOutputs();
+
+      const data = await requestJson("/api/pro/full-ad", {
+        idea,
+        optionId: optionId || undefined,
+        referenceImageUrl: referenceImage?.referenceImageUrl || "",
+      });
+
+      setFullPackage(data);
+      setAdData(data.adData);
+      setRenderedVideo(data.finalVideo);
+      setProImages({ success: true, provider: "package", images: data.proImages || [] });
+      setProClips({ success: true, provider: "package", clips: data.proVideoClips || [] });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setActiveStep("");
+    }
+  }
+
+  function copyText(text) {
+    navigator.clipboard.writeText(text || "");
+  }
+
+  const scriptText = adData?.script?.join("\n") || "";
+  const selectedTitle = adData?.selectedOption?.title || "Zynkro Ad";
+  const selectedAngle = adData?.selectedOption?.angle || "Campaign angle";
+
+  return (
+    <div style={page}>
+      <div style={hero}>
+        <div>
+          <p style={eyebrow}>DIGISCOPE • V-STACK MARKETING ENGINE</p>
+          <h1 style={title}>🎬 Zynkro AdStudio</h1>
+          <p style={subtitle}>
+            Create Zynkro ads for TikTok, YouTube Shorts, Facebook, Instagram Reels, and launch marketing.
+          </p>
+        </div>
+
+        <div style={heroBadge}>
+          <strong>Goal</strong>
+          <span>Script → Scenes → Prompts → MP4</span>
+        </div>
+      </div>
+
+      <div style={card}>
+        <div style={sectionHeader}>
+          <div>
+            <h2>Create Zynkro Campaign</h2>
+            <p style={muted}>Pick a starter, choose an angle, then generate your ad.</p>
+          </div>
+          <button style={ghostBtn} onClick={() => setIdea("")}>Clear</button>
+        </div>
+
+        <div style={quickGrid}>
+          {zynkroIdeas.map((item, index) => (
+            <button key={index} style={quickBtn} onClick={() => setIdea(item)}>
+              Zynkro Idea {index + 1}
+            </button>
+          ))}
+        </div>
+
+
+
+        <div style={uploadPanel}>
+          <div>
+            <h3 style={{ marginTop: 0 }}>📤 Reference Image</h3>
+            <p style={muted}>Upload a Zynkro logo, app screenshot, profile mockup, or brand image so the ad has something visual to work from.</p>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => uploadReferenceImage(e.target.files?.[0])}
+              style={fileInput}
+              disabled={loading}
+            />
+            {referenceImage && (
+              <p style={successText}>✅ Reference uploaded: {referenceImage.fileName}</p>
+            )}
+          </div>
+
+          {referenceImage?.imageUrl && (
+            <div style={referencePreviewBox}>
+              <img src={referenceImage.imageUrl} alt="Uploaded reference" style={referencePreview} />
+            </div>
+          )}
+        </div>
+
+        <label style={label}>Campaign Angle</label>
+        <select value={optionId} onChange={(e) => setOptionId(e.target.value)} style={select}>
+          {campaignAngles.map((angle) => (
+            <option key={angle.id} value={angle.id}>
+              {angle.label}
+            </option>
+          ))}
+        </select>
+
+        <label style={label}>Ad Idea</label>
+        <textarea
+          value={idea}
+          onChange={(e) => setIdea(e.target.value)}
+          placeholder="Example: Zynkro helps single parents find serious love without wasting time..."
+          style={textarea}
+        />
+
+        <div style={buttonRow}>
+          <button style={btn} onClick={generateAd} disabled={loading}>
+            ⚡ Generate Zynkro Ad
+          </button>
+
+          <button style={goldOutlineBtn} onClick={generateFullPackage} disabled={loading}>
+            🚀 Full Package + MP4
+          </button>
+
+          {adData && (
+            <>
+              <button style={purpleBtn} onClick={createVideoPlan} disabled={loading}>
+                📋 Video Plan
+              </button>
+
+              <button style={purpleBtn} onClick={generateProImages} disabled={loading}>
+                🖼️ Pro Images
+              </button>
+
+              <button style={blueBtn} onClick={generateProClips} disabled={loading}>
+                🎥 Video Prompts
+              </button>
+
+              <button style={greenBtn} onClick={renderProVideo} disabled={loading}>
+                🎬 Render MP4
+              </button>
+            </>
+          )}
+        </div>
+
+        {loading && <p style={working}>Working... {activeStep}</p>}
+        {error && <p style={errorStyle}>⚠️ {error}</p>}
+      </div>
+
+      {adData && (
+        <div style={card}>
+          <div style={sectionHeader}>
+            <div>
+              <h2>📝 Generated Script</h2>
+              <p style={muted}>
+                {selectedTitle} — {selectedAngle}
+              </p>
+            </div>
+            <button style={copyBtn} onClick={() => copyText(scriptText)}>
+              Copy Script
+            </button>
+          </div>
+
+          <div style={scriptBox}>
+            {adData.script?.map((line, index) => (
+              <p key={index} style={scriptLine}>
+                <span style={numberBadge}>{index + 1}</span>
+                {line}
+              </p>
+            ))}
+          </div>
+
+          {adData.adOptions?.length > 0 && (
+            <div style={optionStrip}>
+              {adData.adOptions.map((option) => (
+                <button
+                  key={option.id}
+                  style={option.id === adData.selectedOption?.id ? activeOption : optionPill}
+                  onClick={() => {
+                    setOptionId(option.id);
+                    setIdea(adData.idea || idea);
+                  }}
+                  title="Select this angle, then generate again"
+                >
+                  {option.title}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {videoPlan && (
+        <div style={card}>
+          <h2>📋 Video Plan</h2>
+          <div style={statsRow}>
+            <span style={stat}>Format: {videoPlan.format}</span>
+            <span style={stat}>Size: {videoPlan.size}</span>
+            <span style={stat}>Duration: {videoPlan.duration}</span>
+          </div>
+          <pre style={pre}>{JSON.stringify(videoPlan, null, 2)}</pre>
+        </div>
+      )}
+
+      {proImages && (
+        <div style={card}>
+          <div style={sectionHeader}>
+            <div>
+              <h2>🖼️ Pro Image Assets</h2>
+              <p style={muted}>Use these prompts in OpenAI image generation, Kling image-to-video, or other tools.</p>
+            </div>
+            <span style={providerBadge}>{proImages.provider || "provider"}</span>
+          </div>
+
+          <div style={grid}>
+            {proImages.images?.map((img, index) => (
+              <div key={index} style={miniCard}>
+                <h3>Image {index + 1}</h3>
+
+                <div style={imageBox}>
+                  {img.imageUrl ? (
+                    <img
+                      src={img.imageUrl}
+                      alt={`Pro ad image ${index + 1}`}
+                      style={imageStyle}
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  ) : (
+                    <div style={imagePlaceholder}>1080 × 1920</div>
+                  )}
+                </div>
+
+                <p style={smallCaption}>{img.text || img.scene || "Generated pro ad image"}</p>
+
+                <div style={miniActions}>
+                  <button style={smallBtn} onClick={() => copyText(img.prompt)}>Copy Prompt</button>
+                  {img.imageUrl && (
+                    <a href={img.imageUrl} target="_blank" rel="noreferrer" style={smallLink}>
+                      Open
+                    </a>
+                  )}
+                </div>
+
+                <details style={detailsBox}>
+                  <summary style={summaryStyle}>View Prompt</summary>
+                  <p style={promptText}>{img.prompt}</p>
+                </details>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {proClips && (
+        <div style={card}>
+          <div style={sectionHeader}>
+            <div>
+              <h2>🎥 Video / Kling Prompts</h2>
+              <p style={muted}>These are the motion prompts for cinematic clips.</p>
+            </div>
+            <span style={providerBadge}>{proClips.provider || "video"}</span>
+          </div>
+
+          <div style={grid}>
+            {proClips.clips?.map((clip, index) => (
+              <div key={index} style={miniCard}>
+                <h3>Clip {index + 1}</h3>
+                <p style={smallCaption}>{clip.text}</p>
+                <p style={muted}>Duration: {clip.duration || 6}s</p>
+
+                <button style={smallBtn} onClick={() => copyText(clip.videoPrompt || clip.klingPrompt)}>
+                  Copy Video Prompt
+                </button>
+
+                <details style={detailsBox}>
+                  <summary style={summaryStyle}>View Motion Prompt</summary>
+                  <p style={promptText}>{clip.videoPrompt || clip.klingPrompt}</p>
+                </details>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {renderedVideo && (
+        <div style={card}>
+          <h2>✅ Final Video Ready</h2>
+
+          <p style={subtitle}>
+            {renderedVideo.message || "MP4 video generated successfully."}
+          </p>
+
+          <div style={statsRow}>
+            {renderedVideo.duration && <span style={stat}>Duration: {renderedVideo.duration}s</span>}
+            <span style={stat}>Voice: {renderedVideo.voiceProvider || "Renderer"}</span>
+          </div>
+
+          {(renderedVideo.videoUrl || renderedVideo.downloadUrl) && (
+            <video
+              src={renderedVideo.videoUrl || renderedVideo.downloadUrl}
+              controls
+              style={videoStyle}
+            />
+          )}
+
+          <div style={buttonRow}>
+            {renderedVideo.downloadUrl && (
+              <a href={renderedVideo.downloadUrl} download="zynkro-ad.mp4" style={downloadBtn}>
+                ⬇ Download MP4
+              </a>
+            )}
+
+            {renderedVideo.videoUrl && (
+              <a href={renderedVideo.videoUrl} target="_blank" rel="noreferrer" style={openBtn}>
+                ▶ Open Video
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {fullPackage && (
+        <div style={card}>
+          <h2>🚀 Full Zynkro Package</h2>
+          <p style={muted}>{fullPackage.message}</p>
+          <pre style={pre}>{JSON.stringify(fullPackage, null, 2)}</pre>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+const uploadPanel = {
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr) 160px",
+  gap: 16,
+  alignItems: "center",
+  marginTop: 18,
+  marginBottom: 18,
+  padding: 16,
+  borderRadius: 18,
+  border: "1px solid rgba(250,204,21,0.22)",
+  background: "rgba(250,204,21,0.05)",
+};
+
+const fileInput = {
+  marginTop: 10,
+  color: "#e5e7eb",
+};
+
+const successText = {
+  color: "#22c55e",
+  fontWeight: 800,
+  marginTop: 10,
+};
+
+const referencePreviewBox = {
+  width: 150,
+  height: 150,
+  borderRadius: 18,
+  overflow: "hidden",
+  border: "1px solid rgba(255,255,255,0.12)",
+  background: "#020617",
+};
+
+const referencePreview = {
+  width: "100%",
+  height: "100%",
+  objectFit: "cover",
+  display: "block",
+};
+
+const page = {
+  minHeight: "100vh",
+  background: "radial-gradient(circle at top left, rgba(250,204,21,0.16), transparent 28%), linear-gradient(135deg, #020617, #0f172a)",
+  color: "white",
+  padding: 24,
+  fontFamily: "Inter, system-ui, sans-serif",
+};
+
+const hero = {
+  marginBottom: 28,
+  display: "flex",
+  justifyContent: "space-between",
+  gap: 20,
+  alignItems: "flex-start",
+};
+
+const eyebrow = {
+  color: "#facc15",
+  fontSize: 12,
+  letterSpacing: 2,
+  fontWeight: 900,
+  marginBottom: 8,
+};
+
+const title = {
+  fontSize: 44,
+  fontWeight: 950,
+  margin: "0 0 10px",
+};
+
+const subtitle = {
+  color: "#94a3b8",
+  fontSize: 16,
+  lineHeight: 1.5,
+};
+
+const heroBadge = {
+  minWidth: 210,
+  background: "rgba(2,6,23,0.7)",
+  border: "1px solid rgba(250,204,21,0.25)",
+  borderRadius: 18,
+  padding: 16,
+  display: "grid",
+  gap: 6,
+  color: "#e2e8f0",
+};
+
+const card = {
+  background: "rgba(15,23,42,0.95)",
+  border: "1px solid rgba(255,255,255,0.08)",
+  borderRadius: 24,
+  padding: 24,
+  marginBottom: 24,
+  boxShadow: "0 0 30px rgba(0,0,0,0.35)",
+};
+
+const sectionHeader = {
+  display: "flex",
+  justifyContent: "space-between",
+  gap: 14,
+  alignItems: "flex-start",
+  marginBottom: 16,
+};
+
+const muted = {
+  color: "#94a3b8",
+  fontSize: 14,
+  lineHeight: 1.45,
+};
+
+const quickGrid = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+  gap: 10,
+  margin: "14px 0 18px",
+};
+
+const quickBtn = {
+  background: "#020617",
+  color: "#e2e8f0",
+  border: "1px solid rgba(250,204,21,0.2)",
+  borderRadius: 14,
+  padding: "12px 14px",
+  textAlign: "left",
+  cursor: "pointer",
+  fontWeight: 700,
+};
+
+const label = {
+  display: "block",
+  marginTop: 14,
+  marginBottom: 8,
+  color: "#e2e8f0",
+  fontWeight: 800,
+};
+
+const select = {
+  width: "100%",
+  background: "#020617",
+  border: "1px solid rgba(255,255,255,0.1)",
+  borderRadius: 14,
+  padding: 14,
+  color: "white",
+  fontSize: 15,
+  marginBottom: 8,
+};
+
+const textarea = {
+  width: "100%",
+  minHeight: 130,
+  background: "#020617",
+  border: "1px solid rgba(255,255,255,0.1)",
+  borderRadius: 16,
+  padding: 18,
+  color: "white",
+  fontSize: 16,
+  marginBottom: 18,
+  boxSizing: "border-box",
+};
+
+const buttonRow = {
+  display: "flex",
+  gap: 14,
+  flexWrap: "wrap",
+};
+
+const btn = {
+  background: "#facc15",
+  color: "#020617",
+  padding: "14px 20px",
+  borderRadius: 14,
+  border: "none",
+  fontWeight: 900,
+  cursor: "pointer",
+};
+
+const goldOutlineBtn = {
+  background: "transparent",
+  color: "#facc15",
+  padding: "14px 20px",
+  borderRadius: 14,
+  border: "1px solid #facc15",
+  fontWeight: 900,
+  cursor: "pointer",
+};
+
+const purpleBtn = {
+  background: "#8b5cf6",
+  color: "white",
+  padding: "14px 20px",
+  borderRadius: 14,
+  border: "none",
+  fontWeight: 900,
+  cursor: "pointer",
+};
+
+const blueBtn = {
+  background: "#38bdf8",
+  color: "#020617",
+  padding: "14px 20px",
+  borderRadius: 14,
+  border: "none",
+  fontWeight: 900,
+  cursor: "pointer",
+};
+
+const greenBtn = {
+  background: "#22c55e",
+  color: "#020617",
+  padding: "14px 20px",
+  borderRadius: 14,
+  border: "none",
+  fontWeight: 900,
+  cursor: "pointer",
+};
+
+const ghostBtn = {
+  background: "#020617",
+  color: "#94a3b8",
+  border: "1px solid rgba(255,255,255,0.08)",
+  borderRadius: 12,
+  padding: "10px 14px",
+  cursor: "pointer",
+  fontWeight: 800,
+};
+
+const copyBtn = {
+  ...ghostBtn,
+  color: "#facc15",
+};
+
+const downloadBtn = {
+  background: "#22c55e",
+  color: "#020617",
+  padding: "14px 20px",
+  borderRadius: 14,
+  textDecoration: "none",
+  fontWeight: 900,
+};
+
+const openBtn = {
+  background: "#020617",
+  color: "#facc15",
+  padding: "14px 20px",
+  borderRadius: 14,
+  textDecoration: "none",
+  fontWeight: 900,
+  border: "1px solid rgba(250,204,21,0.25)",
+};
+
+const working = {
+  color: "#facc15",
+  marginTop: 14,
+  fontWeight: 800,
+};
+
+const errorStyle = {
+  color: "#f87171",
+  marginTop: 14,
+  fontWeight: 800,
+};
+
+const scriptBox = {
+  marginTop: 18,
+  display: "grid",
+  gap: 12,
+};
+
+const scriptLine = {
+  color: "#e2e8f0",
+  lineHeight: 1.5,
+  background: "#020617",
+  border: "1px solid rgba(255,255,255,0.06)",
+  borderRadius: 14,
+  padding: 14,
+  margin: 0,
+  display: "flex",
+  gap: 12,
+  alignItems: "flex-start",
+};
+
+const numberBadge = {
+  background: "#facc15",
+  color: "#020617",
+  borderRadius: 999,
+  minWidth: 26,
+  height: 26,
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  fontWeight: 900,
+};
+
+const optionStrip = {
+  display: "flex",
+  gap: 10,
+  flexWrap: "wrap",
+  marginTop: 18,
+};
+
+const optionPill = {
+  background: "#020617",
+  color: "#94a3b8",
+  border: "1px solid rgba(255,255,255,0.08)",
+  borderRadius: 999,
+  padding: "10px 13px",
+  cursor: "pointer",
+  fontWeight: 800,
+};
+
+const activeOption = {
+  ...optionPill,
+  color: "#020617",
+  background: "#facc15",
+};
+
+const providerBadge = {
+  background: "#020617",
+  border: "1px solid rgba(255,255,255,0.08)",
+  borderRadius: 999,
+  padding: "8px 12px",
+  color: "#facc15",
+  fontWeight: 900,
+  fontSize: 12,
+};
+
+const statsRow = {
+  display: "flex",
+  gap: 10,
+  flexWrap: "wrap",
+  margin: "12px 0 14px",
+};
+
+const stat = {
+  background: "#020617",
+  border: "1px solid rgba(255,255,255,0.08)",
+  borderRadius: 999,
+  padding: "9px 12px",
+  color: "#e2e8f0",
+  fontSize: 13,
+  fontWeight: 800,
+};
+
+const grid = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+  gap: 18,
+  marginTop: 18,
+};
+
+const miniCard = {
+  background: "#020617",
+  borderRadius: 18,
+  padding: 16,
+  border: "1px solid rgba(255,255,255,0.08)",
+};
+
+const imageBox = {
+  width: "100%",
+  aspectRatio: "9 / 16",
+  borderRadius: 14,
+  overflow: "hidden",
+  background: "linear-gradient(135deg, #1e293b, #020617)",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+};
+
+const imageStyle = {
+  width: "100%",
+  height: "100%",
+  objectFit: "cover",
+  display: "block",
+};
+
+const imagePlaceholder = {
+  color: "#64748b",
+  fontSize: 16,
+  fontWeight: "bold",
+};
+
+const smallCaption = {
+  color: "#e5e7eb",
+  fontSize: 13,
+  lineHeight: 1.45,
+  marginTop: 10,
+};
+
+const miniActions = {
+  display: "flex",
+  gap: 10,
+  marginTop: 10,
+  alignItems: "center",
+};
+
+const smallBtn = {
+  background: "#111827",
+  color: "#facc15",
+  border: "1px solid rgba(250,204,21,0.22)",
+  borderRadius: 10,
+  padding: "9px 10px",
+  cursor: "pointer",
+  fontWeight: 800,
+  fontSize: 12,
+};
+
+const smallLink = {
+  color: "#38bdf8",
+  textDecoration: "none",
+  fontWeight: 800,
+  fontSize: 12,
+};
+
+const detailsBox = {
+  marginTop: 8,
+  fontSize: 12,
+};
+
+const summaryStyle = {
+  cursor: "pointer",
+  color: "#facc15",
+  fontWeight: "bold",
+};
+
+const promptText = {
+  color: "#94a3b8",
+  fontSize: 12,
+  lineHeight: 1.4,
+  whiteSpace: "pre-wrap",
+};
+
+const pre = {
+  whiteSpace: "pre-wrap",
+  background: "#020617",
+  color: "#cbd5e1",
+  border: "1px solid rgba(255,255,255,0.08)",
+  padding: 14,
+  borderRadius: 14,
+  overflowX: "auto",
+  maxHeight: 360,
+};
+
+const videoStyle = {
+  width: "100%",
+  maxHeight: 720,
+  borderRadius: 20,
+  marginTop: 20,
+  background: "#000",
+};

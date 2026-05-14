@@ -1,0 +1,42 @@
+{
+  "exportId": 1778019351690,
+  "title": "single parents",
+  "format": "vertical",
+  "size": "1080x1920",
+  "duration": "30-60 seconds",
+  "script": [
+    "Stop scrolling — single parents just changed the game.",
+    "It saves time, cuts the confusion, and makes everything feel easier.",
+    "Designed to help you look polished without doing everything manually.",
+    "This is how you save time and still look professional.",
+    "Don’t wait — check it out now."
+  ],
+  "scenes": [
+    {
+      "text": "Stop scrolling — single parents just changed the game.",
+      "duration": 5,
+      "image": ""
+    },
+    {
+      "text": "It saves time, cuts the confusion, and makes everything feel easier.",
+      "duration": 5,
+      "image": ""
+    },
+    {
+      "text": "Designed to help you look polished without doing everything manually.",
+      "duration": 5,
+      "image": ""
+    },
+    {
+      "text": "This is how you save time and still look professional.",
+      "duration": 5,
+      "image": ""
+    },
+    {
+      "text": "Don’t wait — check it out now.",
+      "duration": 5,
+      "image": ""
+    }
+  ],
+  "status": "video-plan-created"
+}

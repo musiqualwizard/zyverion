@@ -1,0 +1,226 @@
+{
+  "exportId": 1778341925919,
+  "type": "anime-studio-plan",
+  "title": "Anime Studio AI Clip",
+  "format": "vertical",
+  "size": "1080x1920",
+  "duration": "30 seconds",
+  "animeData": {
+    "title": "Anime Studio AI Clip",
+    "animeType": "Villain Intro",
+    "idea": "Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames",
+    "animeStyle": "Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art",
+    "result": "### Anime Title\n**\"Echo of the Abyss\"**\n\n### Logline\nIn a neon-lit city where shadows hold power, a rookie fighter must harness the soundwave energy of his punches to face a cold, calculating villain who controls the unforgiving force of black ice.\n\n### 30-Second Script\n**[Scene 1: Neon Alley – Opening Shot]**\n(0:00 - 0:05)\n*Camera sweeps through a rain-soaked alley illuminated by neon signs. A powerful punch lands, creating ripples in the air.*\n**Rookie Fighter**: (voiceover, grit) \"I won't back down!\"\n\n**[Scene 2: Flashback – Knockdown Moment]**\n(0:06 - 0:10)\n*Quick cut to past: the Rookie Fighter is knocked to the ground, face bloodied. He struggles to rise, shadows looming over him.*\n**Villain (cold whisper)**: \"You were never strong enough.\"\n\n**[Scene 3: Return – Soundwave Punch Compilation]**\n(0:11 - 0:15)\n*The fighter springs up in slow motion, soundwaves radiating from his clenched fist, eyes determined. Each punch he throws disrupts the air.*\n**Rookie Fighter**: “I’ll show you!”\n\n**[Scene 4: Confrontation – Black Ice Control]**\n(0:16 - 0:20)\n*Close-up of Villain smirking, gloved hand raised, mixing cold energy into black ice formations that reflect neon lights.*\n**Villain**: “Let’s see if you can handle the chill...”\n\n**[Scene 5: Impact Frame – Clash of Forces]**\n(0:21 - 0:30)\n*Sharp cuts of punches landing against the swirling black ice, accompanied by a camera shake. Rain intensifies with echoes of soundwaves clashing against ice.*\n**Narration**: \"Who will prevail in the dawn of darkness?\"\n\n### 5-Scene Breakdown\n1. **Neon Alley – Opening Shot**: Introduces the setting and atmosphere.\n2. **Flashback – Knockdown**: Gives context to the Rookie’s struggle and the Villain’s menace.\n3. **Return – Soundwave Punch Compilation**: Shows the Rookie's resilience and power.\n4. **Confrontation – Black Ice Control**: Establishes the Villain's chilling dominance.\n5. **Impact Frame – Clash of Forces**: Dramatic conclusion showcasing the fight.\n\n### Character Design Notes\n- **Rookie Fighter**: Athletic build, short spiky hair, neon accents on his outfit; glowing gloves to represent soundwave energy.\n- **Villain**: Tall and slender, ice-blue eyes, a sleek black coat that shimmers with ice patterns; controls black ice with a cold expression.\n\n### Camera Directions\n- **Dynamic Angles**: Use tilting and sweeping motions for dramatic effect.\n- **Close-ups**: Emphasize expressions during key moments (knockdown, determination).\n- **Speed Ramps**: Slow down during impacts to highlight key moments.\n\n### Kling Prompt for Each Scene\n1. **Scene 1**: “Rain-soaked neon alley, energy crackling in the air.”\n2. **Scene 2**: “Heroic flashback in shadows, the face of determination.”\n3. **Scene 3**: “Bending gravity around radiant punches, feels electric.”\n4. **Scene 4**: “Villain’s frosty, chilling control over black ice.”\n5. **Scene 5**: “Impact chaos, the sound of resonance and ice shattering!”\n\n### Captions\n- Scene 1: \"A Champion rises from the shadows...\"\n- Scene 2: \"Even in defeat, hope shines the brightest.\"\n- Scene 3: \"Sound makes my spirit stronger!\"\n- Scene 4: \"The chill of despair awaits.\"\n- Scene 5: \"In this battle, who stands victorious?\"\n\n### Sound Effects\n- *Thunderclaps* during key punches.\n- *Crackling sound* for the soundwave energy.\n- *Ice shattering* when punches connect with black ice.\n- *Heavy rain* throughout the scenes for added atmosphere.\n\n### Music Vibe\n- Action-packed instrumental with electronic beats; a blend of orchestral strings and synthesizers to enhance the energy and tension.\n\n### Final Export Notes\n- **Format**: 16:9 aspect ratio for optimal viewing.\n- **Resolution**: 1080p HD.\n- **Length**: Ensure clip is exactly 30 seconds.\n- **Sound Levels**: Balance background music with sound effects for clarity.\n\nEnd with an engaging question overlay to encourage audience interaction: “Who do you think will win? #EchoOfTheAbyss”",
+    "frames": [
+      {
+        "sceneNumber": 1,
+        "text": "Scene 1 opening cinematic shot: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames",
+        "imagePrompt": "Vertical 9:16 anime keyframe, Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art. Scene 1 opening cinematic shot: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Detailed anime art, dramatic lighting, glowing effects, cinematic composition.",
+        "motionPrompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 1 opening cinematic shot: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready."
+      },
+      {
+        "sceneNumber": 2,
+        "text": "Scene 2 hero introduction and emotional close-up: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames",
+        "imagePrompt": "Vertical 9:16 anime keyframe, Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art. Scene 2 hero introduction and emotional close-up: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Detailed anime art, dramatic lighting, glowing effects, cinematic composition.",
+        "motionPrompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 2 hero introduction and emotional close-up: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready."
+      },
+      {
+        "sceneNumber": 3,
+        "text": "Scene 3 enemy reveal with dramatic power surge: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames",
+        "imagePrompt": "Vertical 9:16 anime keyframe, Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art. Scene 3 enemy reveal with dramatic power surge: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Detailed anime art, dramatic lighting, glowing effects, cinematic composition.",
+        "motionPrompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 3 enemy reveal with dramatic power surge: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready."
+      },
+      {
+        "sceneNumber": 4,
+        "text": "Scene 4 first clash with speed lines and impact frames: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames",
+        "imagePrompt": "Vertical 9:16 anime keyframe, Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art. Scene 4 first clash with speed lines and impact frames: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Detailed anime art, dramatic lighting, glowing effects, cinematic composition.",
+        "motionPrompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 4 first clash with speed lines and impact frames: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready."
+      },
+      {
+        "sceneNumber": 5,
+        "text": "Scene 5 transformation and energy explosion: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames",
+        "imagePrompt": "Vertical 9:16 anime keyframe, Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art. Scene 5 transformation and energy explosion: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Detailed anime art, dramatic lighting, glowing effects, cinematic composition.",
+        "motionPrompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 5 transformation and energy explosion: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready."
+      },
+      {
+        "sceneNumber": 6,
+        "text": "Scene 6 final attack and cliffhanger ending: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames",
+        "imagePrompt": "Vertical 9:16 anime keyframe, Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art. Scene 6 final attack and cliffhanger ending: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Detailed anime art, dramatic lighting, glowing effects, cinematic composition.",
+        "motionPrompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 6 final attack and cliffhanger ending: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready."
+      }
+    ],
+    "selectedSceneIndex": 0,
+    "klingOutput": {
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 429,
+      "error": "Account balance not enough",
+      "data": {
+        "code": 1102,
+        "message": "Account balance not enough",
+        "request_id": "82c4d53a-7d42-465c-96c8-111d64e37c78"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 1 opening cinematic shot: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p"
+      },
+      "url": "https://api.klingai.com/v1/videos/text2video"
+    },
+    "fullVideoOutput": {
+      "success": true,
+      "batch": {
+        "exportId": 1778341870766,
+        "provider": "kling",
+        "status": "batch-submitted",
+        "jobs": [
+          {
+            "sceneNumber": 1,
+            "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 1 opening cinematic shot: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+            "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 1 opening cinematic shot: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+            "success": false,
+            "provider": "kling",
+            "status": "submit-failed",
+            "httpStatus": 429,
+            "error": "Account balance not enough",
+            "data": {
+              "code": 1102,
+              "message": "Account balance not enough",
+              "request_id": "0f560df3-47fc-4f77-8629-9716474c2d5f"
+            },
+            "payload": {
+              "model": "kling-v1",
+              "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 1 opening cinematic shot: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+              "duration": 5,
+              "aspect_ratio": "9:16",
+              "quality": "360p"
+            },
+            "url": "https://api.klingai.com/v1/videos/text2video"
+          },
+          {
+            "sceneNumber": 2,
+            "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 2 hero introduction and emotional close-up: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+            "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 2 hero introduction and emotional close-up: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+            "success": false,
+            "provider": "kling",
+            "status": "submit-failed",
+            "httpStatus": 429,
+            "error": "Account balance not enough",
+            "data": {
+              "code": 1102,
+              "message": "Account balance not enough",
+              "request_id": "24a657bd-2c73-4017-b50d-31589834682c"
+            },
+            "payload": {
+              "model": "kling-v1",
+              "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 2 hero introduction and emotional close-up: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+              "duration": 5,
+              "aspect_ratio": "9:16",
+              "quality": "360p"
+            },
+            "url": "https://api.klingai.com/v1/videos/text2video"
+          },
+          {
+            "sceneNumber": 3,
+            "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 3 enemy reveal with dramatic power surge: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+            "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 3 enemy reveal with dramatic power surge: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+            "success": false,
+            "provider": "kling",
+            "status": "submit-failed",
+            "httpStatus": 429,
+            "error": "Account balance not enough",
+            "data": {
+              "code": 1102,
+              "message": "Account balance not enough",
+              "request_id": "6a8b1735-3275-4196-b4e6-2fc7505b7c9b"
+            },
+            "payload": {
+              "model": "kling-v1",
+              "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 3 enemy reveal with dramatic power surge: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+              "duration": 5,
+              "aspect_ratio": "9:16",
+              "quality": "360p"
+            },
+            "url": "https://api.klingai.com/v1/videos/text2video"
+          },
+          {
+            "sceneNumber": 4,
+            "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 4 first clash with speed lines and impact frames: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+            "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 4 first clash with speed lines and impact frames: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+            "success": false,
+            "provider": "kling",
+            "status": "submit-failed",
+            "httpStatus": 429,
+            "error": "Account balance not enough",
+            "data": {
+              "code": 1102,
+              "message": "Account balance not enough",
+              "request_id": "13d892b7-4817-4492-b103-5810f29ba21b"
+            },
+            "payload": {
+              "model": "kling-v1",
+              "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 4 first clash with speed lines and impact frames: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+              "duration": 5,
+              "aspect_ratio": "9:16",
+              "quality": "360p"
+            },
+            "url": "https://api.klingai.com/v1/videos/text2video"
+          },
+          {
+            "sceneNumber": 5,
+            "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 5 transformation and energy explosion: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+            "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 5 transformation and energy explosion: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+            "success": false,
+            "provider": "kling",
+            "status": "submit-failed",
+            "httpStatus": 429,
+            "error": "Account balance not enough",
+            "data": {
+              "code": 1102,
+              "message": "Account balance not enough",
+              "request_id": "080e073b-eb9a-4a3a-9129-50f1571bb333"
+            },
+            "payload": {
+              "model": "kling-v1",
+              "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 5 transformation and energy explosion: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+              "duration": 5,
+              "aspect_ratio": "9:16",
+              "quality": "360p"
+            },
+            "url": "https://api.klingai.com/v1/videos/text2video"
+          },
+          {
+            "sceneNumber": 6,
+            "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 6 final attack and cliffhanger ending: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+            "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 6 final attack and cliffhanger ending: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+            "success": false,
+            "provider": "kling",
+            "status": "submit-failed",
+            "httpStatus": 429,
+            "error": "Account balance not enough",
+            "data": {
+              "code": 1102,
+              "message": "Account balance not enough",
+              "request_id": "c71642c5-5324-455d-bf1e-ef6032b3c3b5"
+            },
+            "payload": {
+              "model": "kling-v1",
+              "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 6 final attack and cliffhanger ending: Villain Intro: a rookie fighter with soundwave punches faces a cold villain who controls black ice in a neon-lit alley while rain pours down. The moment begins with a heroic comeback after getting knocked down, then gravity bending around every punch. fast anime cuts, camera shake, impact frames. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+              "duration": 5,
+              "aspect_ratio": "9:16",
+              "quality": "360p"
+            },
+            "url": "https://api.klingai.com/v1/videos/text2video"
+          }
+        ],
+        "createdAt": "2026-05-09T15:51:10.766Z"
+      },
+      "downloadUrl": "http://localhost:5000/exports/kling-batch-1778341870766.json"
+    }
+  },
+  "status": "anime-plan-created",
+  "createdAt": "2026-05-09T15:52:05.919Z"
+}

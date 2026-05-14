@@ -1,0 +1,31 @@
+{
+  "exportId": 1778340994154,
+  "provider": "kling",
+  "status": "batch-submitted",
+  "jobs": [
+    {
+      "sceneNumber": 1,
+      "text": "Animate this as a vertical 9:16 anime clip. Opening cinematic shot: Emotional Moment: a quiet student with golden dragon energy faces an ancient king awakened from the underworld on a floating battlefield above the clouds. The moment begins with a quiet moment before unleashing power, then cosmic energy tearing open the sky. slow cinematic push-in, dramatic close-ups, glowing eyes. Full character movement, cinematic camera motion, glowing energy, impact frames, smooth anime action.",
+      "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nAnimate this as a vertical 9:16 anime clip. Opening cinematic shot: Emotional Moment: a quiet student with golden dragon energy faces an ancient king awakened from the underworld on a floating battlefield above the clouds. The moment begins with a quiet moment before unleashing power, then cosmic energy tearing open the sky. slow cinematic push-in, dramatic close-ups, glowing eyes. Full character movement, cinematic camera motion, glowing energy, impact frames, smooth anime action.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 429,
+      "error": "Account balance not enough",
+      "data": {
+        "code": 1102,
+        "message": "Account balance not enough",
+        "request_id": "b5838a80-ae0e-40d8-bf5c-6f41bd011fd9"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nAnimate this as a vertical 9:16 anime clip. Opening cinematic shot: Emotional Moment: a quiet student with golden dragon energy faces an ancient king awakened from the underworld on a floating battlefield above the clouds. The moment begins with a quiet moment before unleashing power, then cosmic energy tearing open the sky. slow cinematic push-in, dramatic close-ups, glowing eyes. Full character movement, cinematic camera motion, glowing energy, impact frames, smooth anime action.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p"
+      },
+      "url": "https://api.klingai.com/v1/videos/text2video"
+    }
+  ],
+  "createdAt": "2026-05-09T15:36:34.154Z"
+}

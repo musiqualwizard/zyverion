@@ -1,0 +1,186 @@
+{
+  "exportId": 1778342715585,
+  "provider": "kling",
+  "status": "batch-submitted",
+  "jobs": [
+    {
+      "sceneNumber": 1,
+      "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 1 opening cinematic shot: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+      "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 1 opening cinematic shot: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+      "success": true,
+      "provider": "kling",
+      "status": "submitted",
+      "taskId": "882121646327996514",
+      "videoUrl": null,
+      "data": {
+        "code": 0,
+        "message": "SUCCEED",
+        "request_id": "245bed8b-631f-48b2-8992-ac68d6ea0ef7",
+        "data": {
+          "task_id": "882121646327996514",
+          "task_status": "submitted",
+          "task_info": {},
+          "created_at": 1778342708288,
+          "updated_at": 1778342708288
+        }
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 1 opening cinematic shot: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p"
+      },
+      "url": "https://api.klingai.com/v1/videos/text2video",
+      "message": "Kling job submitted. Use /api/kling/status/:taskId to poll."
+    },
+    {
+      "sceneNumber": 2,
+      "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 2 hero introduction and emotional close-up: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+      "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 2 hero introduction and emotional close-up: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+      "success": true,
+      "provider": "kling",
+      "status": "submitted",
+      "taskId": "882121651628937235",
+      "videoUrl": null,
+      "data": {
+        "code": 0,
+        "message": "SUCCEED",
+        "request_id": "36d9fbb3-7bbc-4dd5-a350-5da7d82a3e87",
+        "data": {
+          "task_id": "882121651628937235",
+          "task_status": "submitted",
+          "task_info": {},
+          "created_at": 1778342709558,
+          "updated_at": 1778342709558
+        }
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 2 hero introduction and emotional close-up: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p"
+      },
+      "url": "https://api.klingai.com/v1/videos/text2video",
+      "message": "Kling job submitted. Use /api/kling/status/:taskId to poll."
+    },
+    {
+      "sceneNumber": 3,
+      "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 3 enemy reveal with dramatic power surge: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+      "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 3 enemy reveal with dramatic power surge: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+      "success": true,
+      "provider": "kling",
+      "status": "submitted",
+      "taskId": "882121658244014095",
+      "videoUrl": null,
+      "data": {
+        "code": 0,
+        "message": "SUCCEED",
+        "request_id": "2ed0d58a-57df-4f08-81e2-ee7a484bd9e7",
+        "data": {
+          "task_id": "882121658244014095",
+          "task_status": "submitted",
+          "task_info": {},
+          "created_at": 1778342711132,
+          "updated_at": 1778342711132
+        }
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 3 enemy reveal with dramatic power surge: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p"
+      },
+      "url": "https://api.klingai.com/v1/videos/text2video",
+      "message": "Kling job submitted. Use /api/kling/status/:taskId to poll."
+    },
+    {
+      "sceneNumber": 4,
+      "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 4 first clash with speed lines and impact frames: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+      "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 4 first clash with speed lines and impact frames: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+      "success": true,
+      "provider": "kling",
+      "status": "submitted",
+      "taskId": "882121662810951766",
+      "videoUrl": null,
+      "data": {
+        "code": 0,
+        "message": "SUCCEED",
+        "request_id": "583090c2-a71a-4407-957f-22055af78f47",
+        "data": {
+          "task_id": "882121662810951766",
+          "task_status": "submitted",
+          "task_info": {},
+          "created_at": 1778342712224,
+          "updated_at": 1778342712224
+        }
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 4 first clash with speed lines and impact frames: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p"
+      },
+      "url": "https://api.klingai.com/v1/videos/text2video",
+      "message": "Kling job submitted. Use /api/kling/status/:taskId to poll."
+    },
+    {
+      "sceneNumber": 5,
+      "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 5 transformation and energy explosion: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+      "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 5 transformation and energy explosion: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+      "success": true,
+      "provider": "kling",
+      "status": "submitted",
+      "taskId": "882121669442146308",
+      "videoUrl": null,
+      "data": {
+        "code": 0,
+        "message": "SUCCEED",
+        "request_id": "eaab4ff1-58c9-4cdb-adb6-532666a53969",
+        "data": {
+          "task_id": "882121669442146308",
+          "task_status": "submitted",
+          "task_info": {},
+          "created_at": 1778342713805,
+          "updated_at": 1778342713805
+        }
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 5 transformation and energy explosion: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p"
+      },
+      "url": "https://api.klingai.com/v1/videos/text2video",
+      "message": "Kling job submitted. Use /api/kling/status/:taskId to poll."
+    },
+    {
+      "sceneNumber": 6,
+      "text": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 6 final attack and cliffhanger ending: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.",
+      "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 6 final attack and cliffhanger ending: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 429,
+      "error": "parallel task over resource pack limit",
+      "data": {
+        "code": 1303,
+        "message": "parallel task over resource pack limit",
+        "request_id": "9c4422ad-9ab1-433b-8fec-61daefe5cae9"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nCreate a 5-second vertical 9:16 cinematic anime video clip. Scene 6 final attack and cliffhanger ending: Emotional Moment: a young girl with pink cosmic energy faces a giant beast made of smoke and chains inside an abandoned school gym. The moment begins with a final stand with no backup, then gravity bending around every punch. wide battle shots, spinning camera. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok, YouTube Shorts, and Instagram Reels ready.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p"
+      },
+      "url": "https://api.klingai.com/v1/videos/text2video"
+    }
+  ],
+  "createdAt": "2026-05-09T16:05:15.585Z"
+}

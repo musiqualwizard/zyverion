@@ -1,0 +1,31 @@
+{
+  "exportId": 1778340505377,
+  "provider": "kling",
+  "status": "batch-submitted",
+  "jobs": [
+    {
+      "sceneNumber": 1,
+      "text": "Animate this as a vertical 9:16 anime clip. Opening cinematic shot: Power Reveal: a masked warrior with shadow flames faces a cursed samurai with red spirit flames on a floating battlefield above the clouds. The moment begins with a final stand with no backup, then black and red flames spiraling around them. handheld action feel, heavy motion blur, intense lighting. Full character movement, cinematic camera motion, glowing energy, impact frames, smooth anime action.",
+      "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nAnimate this as a vertical 9:16 anime clip. Opening cinematic shot: Power Reveal: a masked warrior with shadow flames faces a cursed samurai with red spirit flames on a floating battlefield above the clouds. The moment begins with a final stand with no backup, then black and red flames spiraling around them. handheld action feel, heavy motion blur, intense lighting. Full character movement, cinematic camera motion, glowing energy, impact frames, smooth anime action.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 429,
+      "error": "Account balance not enough",
+      "data": {
+        "code": 1102,
+        "message": "Account balance not enough",
+        "request_id": "27dd776f-448a-45fd-a115-aed89069f107"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "\nCreate a vertical 9:16 cinematic anime video clip.\n\nScene:\nAnimate this as a vertical 9:16 anime clip. Opening cinematic shot: Power Reveal: a masked warrior with shadow flames faces a cursed samurai with red spirit flames on a floating battlefield above the clouds. The moment begins with a final stand with no backup, then black and red flames spiraling around them. handheld action feel, heavy motion blur, intense lighting. Full character movement, cinematic camera motion, glowing energy, impact frames, smooth anime action.\n\nMotion:\nFull character animation, cinematic camera push, dramatic expressions, glowing energy, speed lines, impact frames, smooth motion.\n\nStyle:\nModern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art\n",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p"
+      },
+      "url": "https://api.klingai.com/v1/videos/text2video"
+    }
+  ],
+  "createdAt": "2026-05-09T15:28:25.377Z"
+}
