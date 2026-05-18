@@ -227,11 +227,45 @@ function buildScenes(script) {
   }));
 }
 
+// ── Brand name extraction ─────────────────────────────────────────
+// Words that indicate instructions or generic phrases, not brand names
+const GENERIC_STARTERS = new Set([
+  "Make", "Create", "Build", "Generate", "Write", "Design", "Develop",
+  "Get", "Launch", "Run", "Help", "Give", "Need", "Want", "Do", "I", "We"
+]);
+
+function extractBrandName(idea) {
+  // 1. Quoted names: "Brand Name" or 'Brand Name'
+  const quotedMatch = idea.match(/["']([^"']{2,40})["']/);
+  if (quotedMatch) return quotedMatch[1].trim();
+
+  // 2. "called X" or "named X" — most explicit signal
+  const calledMatch = idea.match(/\b(?:called|named)\s+([A-Z][a-zA-Z0-9]*(?:\s+[A-Z][a-zA-Z0-9]*){0,3})/);
+  if (calledMatch) return calledMatch[1].trim();
+
+  // 3. "for X" where X begins with a capital letter (skip leading articles)
+  const forMatch = idea.match(/\bfor\s+([A-Z][a-zA-Z0-9]*(?:\s+[A-Z][a-zA-Z0-9]*){0,3})/);
+  if (forMatch) {
+    const words = forMatch[1].trim().split(/\s+/);
+    while (words.length > 0 && ["A", "An", "The"].includes(words[0])) words.shift();
+    if (words.length > 0) return words.join(" ");
+  }
+
+  // 4. Capitalized words at start of string — skip generic instruction verbs
+  const startMatch = idea.match(/^([A-Z][a-zA-Z0-9]*(?:\s+[A-Z][a-zA-Z0-9]*)*)/);
+  if (startMatch) {
+    const words = startMatch[1].trim().split(/\s+/);
+    while (words.length > 0 && GENERIC_STARTERS.has(words[0])) words.shift();
+    if (words.length > 0) return words.join(" ");
+  }
+
+  return "Your Brand";
+}
+
 // ── Universal brand detection ────────────────────────────────────
 function detectBrand(idea) {
   const text = idea.toLowerCase();
-  const brandMatch = idea.match(/^([A-Z][a-zA-Z0-9]*(?:\s+[A-Z][a-zA-Z0-9]*)*)/);
-  const brandName = brandMatch ? brandMatch[1].trim() : "Your Brand";
+  const brandName = extractBrandName(idea);
   const slug = brandName.replace(/\s+/g, "");
 
   let industry = "business";
@@ -248,7 +282,7 @@ function detectBrand(idea) {
     visualWorld = "warm home lighting, phone screens glowing, authentic smiles, modern apartments";
     CTA = `Download ${brandName} today.`;
     hashtags = [`#${slug}`, "#Dating", "#FindLove", "#SingleLife", "#RealConnection"];
-  } else if (/restaurant|food|eat|dining|cafe|coffee|pizza|burger|cuisine|chef|menu/i.test(text)) {
+  } else if (/restaurant|food|\beat\b|dining|cafe|coffee|pizza|burger|cuisine|chef|menu/i.test(text)) {
     industry = "restaurant"; audience = "food lovers and local diners";
     promise = "unforgettable flavor every visit"; tone = "warm, inviting, mouth-watering";
     visualWorld = "close-up food shots, warm restaurant lighting, happy people eating, kitchen energy";
@@ -290,18 +324,36 @@ function detectBrand(idea) {
     visualWorld = "glowing skin close-ups, mirror selfies, pastel studio light, before/after transformation";
     CTA = `Get your glow with ${brandName}.`;
     hashtags = [`#${slug}`, "#Skincare", "#GlowUp", "#BeautyTips", "#SelfCare"];
-  } else if (/app|software|platform|saas|tech|digital|download|subscribe|tool/i.test(text)) {
-    industry = "app / software"; audience = "tech-savvy users and early adopters";
-    promise = "the tool that makes everything easier"; tone = "modern, smart, problem-solving";
-    visualWorld = "phone UI close-ups, clean desk setups, notification animations, productive lifestyle";
-    CTA = `Download ${brandName} and upgrade your workflow.`;
-    hashtags = [`#${slug}`, "#App", "#Tech", "#ProductLaunch", "#Innovation"];
+  } else if (/gaming|gamer|\bgame\b|esports|streamer|twitch|discord|\brpg\b|\bfps\b|\bmmo\b/i.test(text)) {
+    industry = "gaming"; audience = "gamers and esports fans";
+    promise = "the ultimate gaming experience"; tone = "hype, competitive, immersive";
+    visualWorld = "RGB lit gaming setup, glowing screens, competitive esports energy, controller close-ups";
+    CTA = `Play ${brandName} now.`;
+    hashtags = [`#${slug}`, "#Gaming", "#Esports", "#Gamer", "#GamingCommunity"];
+  } else if (/anime|manga|otaku|isekai|shonen|shojo|weeb|cosplay/i.test(text)) {
+    industry = "anime"; audience = "anime fans and otaku culture enthusiasts";
+    promise = "epic stories and unforgettable characters"; tone = "epic, emotional, cinematic";
+    visualWorld = "vibrant anime art style, dynamic action poses, expressive characters, dramatic lighting";
+    CTA = `Watch ${brandName} now.`;
+    hashtags = [`#${slug}`, "#Anime", "#Manga", "#Otaku", "#AnimeCommunity"];
+  } else if (/finance|invest|money|wealth|crypto|stock|trading|budget|\bbank\b|loan|insurance/i.test(text)) {
+    industry = "finance"; audience = "people ready to take control of their money";
+    promise = "financial freedom and smart money decisions"; tone = "confident, clear, trustworthy";
+    visualWorld = "clean financial dashboards, professional settings, aspirational lifestyle, money confidence";
+    CTA = `Start growing with ${brandName} today.`;
+    hashtags = [`#${slug}`, "#Finance", "#Money", "#Invest", "#WealthBuilding"];
   } else if (/fitness|gym|coach|workout|training|weight|muscle|nutrition|diet|transform/i.test(text)) {
     industry = "fitness"; audience = "people ready to transform their body and mindset";
     promise = "the results you have been putting off start today"; tone = "motivational, intense, empowering";
     visualWorld = "gym equipment, transformation shots, outdoor training, sweat and grit close-ups";
     CTA = `Start your transformation with ${brandName}.`;
     hashtags = [`#${slug}`, "#Fitness", "#GymLife", "#Workout", "#BodyTransformation"];
+  } else if (/app|software|platform|saas|tech|digital|download|subscribe|tool/i.test(text)) {
+    industry = "app / software"; audience = "tech-savvy users and early adopters";
+    promise = "the tool that makes everything easier"; tone = "modern, smart, problem-solving";
+    visualWorld = "phone UI close-ups, clean desk setups, notification animations, productive lifestyle";
+    CTA = `Download ${brandName} and upgrade your workflow.`;
+    hashtags = [`#${slug}`, "#App", "#Tech", "#ProductLaunch", "#Innovation"];
   } else if (/event|concert|party|festival|show|ticket|venue|gala|conference|popup/i.test(text)) {
     industry = "events"; audience = "experience-seekers and night-out lovers";
     promise = "an unforgettable night you will talk about forever"; tone = "exciting, energetic, exclusive";
@@ -392,45 +444,401 @@ function buildAdOptions(idea, brand) {
   ];
 }
 
+// ── Industry visual profiles ─────────────────────────────────────
+// Each entry drives image prompts, video prompts, and random variations.
+// Keyed by the same industry strings produced by detectBrand().
+const INDUSTRY_VISUAL_PROFILES = {
+  "dating app": {
+    directions: [
+      "person checking dating app on phone, warm lamp light, cozy living room",
+      "coffee shop first date, two adults laughing over drinks, natural morning light",
+      "phone UI close-up, dating app match notification, warm soft glow",
+      "happy person smiling at phone, genuine emotion, sunlit kitchen",
+      "two adults on a video call, warmth and trust, modern home setting",
+      "person dressed up for a first date, confident smile, city backdrop at night",
+      "diverse happy singles, clean modern lifestyle aesthetic, premium social ad feel",
+      "late night phone moment, phone screen as key light, quiet apartment",
+    ],
+    cameraStyles: [
+      "shallow depth of field, bokeh background, close-up portrait",
+      "wide cinematic shot, golden hour lighting, editorial feel",
+      "mid-shot, natural indoor window light, warm tones",
+      "dramatic low-key lighting, phone screen glow as key light",
+    ],
+    emotionalTones: ["hopeful and optimistic", "confident and empowered", "vulnerable and authentic", "joyful and relieved"],
+    colorPalette: "warm gold, soft white, blush pink, deep navy",
+  },
+  "auto repair": {
+    directions: [
+      "mechanic shop interior, cinematic overhead lighting, tools on stainless workbench",
+      "close-up of engine bay, gloved hands working with precision, dramatic rim lighting",
+      "car on hydraulic lift, LED shop lights, clean professional garage",
+      "mechanic walking client through repair, professional and trustworthy interaction",
+      "dashboard close-up, diagnostic screen glowing electric blue, modern UI overlay",
+      "freshly serviced car exterior, studio-style reflection on hood, gleaming paint",
+      "tire change in progress, dynamic low-angle shot, cinematic depth",
+      "mechanic holding scan tool, glowing screen in dark bay, expertise close-up",
+    ],
+    cameraStyles: [
+      "low angle wide shot, industrial lighting, cinematic depth of field",
+      "close-up with shallow DOF, tools in sharp focus, blurred garage background",
+      "tracking shot alongside vehicle, smooth motion, premium commercial feel",
+      "overhead engine bay shot, dramatic top-down lighting",
+      "medium shot, warm shop lighting, authentic working environment",
+    ],
+    emotionalTones: ["trustworthy and reliable", "professional and skilled", "confident and precise", "no-nonsense expertise"],
+    colorPalette: "electric blue, deep black, chrome silver, industrial orange",
+  },
+  "restaurant": {
+    directions: [
+      "extreme close-up of signature dish, steam rising, dramatic food photography lighting",
+      "chef plating with precision in open kitchen, motion blur on hands, authentic energy",
+      "happy diners at table, warm restaurant ambiance, candlelight glow",
+      "overhead food flat lay, colorful fresh ingredients, editorial clean surface",
+      "bartender crafting cocktail, backlit bottles, moody bar atmosphere",
+      "elegant table setting, premium dinnerware, warm bokeh background",
+      "busy kitchen action shot, flames and steam, real culinary energy",
+      "outdoor patio dining, golden hour light, lifestyle-editorial feel",
+    ],
+    cameraStyles: [
+      "extreme macro close-up, food in sharp focus, creamy bokeh background",
+      "overhead flat lay, clean editorial lighting, top-down composition",
+      "mid-shot, warm restaurant candlelight, intimate dining atmosphere",
+      "wide cinematic shot, full restaurant ambiance, golden hour",
+      "tracking shot following chef, dynamic kitchen movement",
+    ],
+    emotionalTones: ["warm and inviting", "mouth-watering and indulgent", "joyful and celebratory", "authentic and passionate"],
+    colorPalette: "warm amber, deep red, cream white, rich brown",
+  },
+  "fitness": {
+    directions: [
+      "athlete mid-workout, sweat drops in sharp focus, dramatic high-contrast gym lighting",
+      "transformation shot, powerful authentic before-after energy",
+      "outdoor training at sunrise, silhouette against golden sky, motivational",
+      "close-up on hands gripping barbell, intense focus, chalk and determination",
+      "personal trainer guiding client, professional gym, supportive energy",
+      "runner in motion on track, dynamic blur, cinematic sports perspective",
+      "healthy meal prep, clean kitchen aesthetic, active lifestyle context",
+      "group fitness class, high energy, diverse participants, natural daylight",
+    ],
+    cameraStyles: [
+      "low angle power shot, athlete towering above camera, motivational composition",
+      "tracking shot alongside runner, dynamic motion blur, cinematic energy",
+      "close-up with sweat detail, dramatic high-contrast lighting",
+      "wide gym shot, deep shadows, editorial sports photography style",
+      "freeze frame peak action moment, sharp and powerful",
+    ],
+    emotionalTones: ["motivational and intense", "empowering and transformative", "disciplined and focused", "triumphant and confident"],
+    colorPalette: "electric blue, bright white, deep charcoal, neon green",
+  },
+  "beauty": {
+    directions: [
+      "glowing skin extreme close-up, dewy texture, soft studio diffused light",
+      "mirror moment, authentic beauty routine, pastel bathroom background",
+      "product close-up, serum drop on clean skin, macro lens luxury detail",
+      "before/after glow transformation, clean editorial side-by-side",
+      "elegant hands applying product, silky motion, warm skin tones",
+      "beauty product flat lay, marble surface, luxury lifestyle arrangement",
+      "confident person with radiant skin, natural window light, authentic joy",
+      "morning skincare routine sequence, clean bathroom aesthetic, golden light",
+    ],
+    cameraStyles: [
+      "extreme macro close-up, skin texture in sharp focus, soft diffused lighting",
+      "portrait with large softbox, ethereal glow, beauty photography standard",
+      "flat lay overhead, marble surface, luxury editorial composition",
+      "medium shot, natural window light, authentic lifestyle feel",
+      "slow motion product application, silky texture emphasis",
+    ],
+    emotionalTones: ["luxurious and aspirational", "empowering and confident", "pure and clean", "radiant and transformative"],
+    colorPalette: "soft rose gold, clean white, champagne, blush pink",
+  },
+  "app / software": {
+    directions: [
+      "futuristic UI floating in air, glowing interface elements, dark tech background",
+      "hand holding phone, app UI crisp in focus, modern workspace behind",
+      "multiple floating screens, data visualization, premium tech aesthetic",
+      "clean minimal desk setup, laptop with glowing dashboard, productive lifestyle",
+      "notification close-up, phone screen animation, dramatic studio lighting",
+      "problem vs solution split frame, before/after UX transformation moment",
+      "creator at work, code and UI visible on screen, ambient blue light",
+      "app in lifestyle context, coffee shop, natural morning light, authentic use",
+    ],
+    cameraStyles: [
+      "close-up phone screen, crisp UI detail, bokeh background",
+      "wide lifestyle shot, tech in real context, natural ambient light",
+      "overhead desk flat lay, minimal and clean composition",
+      "dramatic product reveal, dark studio, glowing screen as key light",
+      "dynamic angle showing screen and person simultaneously",
+    ],
+    emotionalTones: ["modern and innovative", "smart and problem-solving", "clean and efficient", "exciting and futuristic"],
+    colorPalette: "electric blue, pure white, deep black, neon accent",
+  },
+  "music": {
+    directions: [
+      "artist in recording studio, mixing board glowing, atmospheric session lighting",
+      "live performance, stage lights cutting through smoke, crowd energy in background",
+      "album cover portrait, dramatic artistic lighting, strong visual identity",
+      "headphones close-up, sound wave visualization overlay, moody aesthetic",
+      "artist on rooftop at night, city lights bokeh below, cinematic mood",
+      "street style artist portrait, authentic urban location, editorial energy",
+      "behind-the-scenes studio session, raw and intimate creative moment",
+      "music video still frame, bold high-concept visual, premium production value",
+    ],
+    cameraStyles: [
+      "dramatic portrait, single key light, low-key shadows",
+      "wide stage shot, concert lighting, crowd silhouettes below",
+      "tight close-up on artist face, raw emotion and authenticity",
+      "cinematic tracking shot, movement and creative energy",
+      "editorial street photography, natural urban light, documentary style",
+    ],
+    emotionalTones: ["raw and authentic", "hype and energetic", "artistic and expressive", "powerful and emotional"],
+    colorPalette: "deep purple, neon yellow, matte black, electric teal",
+  },
+  "real estate": {
+    directions: [
+      "luxury home exterior, golden hour lighting, manicured landscaping in foreground",
+      "modern open-plan interior, bright natural light, premium finishes and materials",
+      "keys being handed over, milestone moment, warm natural lifestyle light",
+      "drone aerial of neighborhood, professional real estate photography standard",
+      "happy family at front door of new home, authentic celebratory emotion",
+      "kitchen close-up, marble countertops, lifestyle staging, aspirational detail",
+      "master bedroom, elegant design, soft morning light through sheers",
+      "home office with city view, premium interior design, natural light",
+    ],
+    cameraStyles: [
+      "wide interior shot, natural window light, architectural photography",
+      "exterior drone shot, golden hour, neighborhood context visible",
+      "lifestyle portrait, happy client, property framed in background",
+      "detail close-up, premium materials and textures in sharp focus",
+      "twilight exterior, interior lights glowing warm, aspirational mood",
+    ],
+    emotionalTones: ["aspirational and warm", "trustworthy and professional", "hopeful and celebratory", "premium and established"],
+    colorPalette: "warm white, sage green, natural wood tones, soft gold",
+  },
+  "cleaning service": {
+    directions: [
+      "sparkling clean kitchen after service, bright natural light, before-after contrast",
+      "professional cleaner at work, satisfied homeowner in bright modern home",
+      "gleaming surface close-up, reflection visible, satisfying clean detail",
+      "spotless living room, plants and natural light, pristine lifestyle aesthetic",
+      "professional cleaning kit arranged cleanly, minimal flat lay composition",
+      "happy homeowner relaxing in freshly cleaned space, relieved expression",
+      "bathroom tile close-up, perfectly clean grout, sunlight streaming in",
+      "fresh folded towels, hotel-quality presentation, bright white tones",
+    ],
+    cameraStyles: [
+      "before/after split frame, dramatic transformation reveal",
+      "close-up surface detail, natural light gleam on clean material",
+      "wide lifestyle shot, happy client in pristine clean space",
+      "overhead flat lay, cleaning tools and products, minimal aesthetic",
+      "warm medium shot, professional and friendly staff interaction",
+    ],
+    emotionalTones: ["fresh and satisfying", "relieved and stress-free", "clean and pure", "professional and trustworthy"],
+    colorPalette: "bright white, sky blue, clean light grey, fresh green",
+  },
+  "fashion": {
+    directions: [
+      "editorial fashion shot, model in signature look, clean studio or textured backdrop",
+      "street style photography, authentic urban setting, real fashion energy",
+      "fabric texture close-up, premium material detail, shallow DOF",
+      "runway-inspired editorial, dramatic directional lighting, high fashion aesthetic",
+      "lifestyle fashion, person wearing outfit in real world, natural context",
+      "fashion flat lay, complete outfit on clean minimal surface",
+      "diverse model lookbook, natural light, inclusive fashion energy",
+      "hero product shot, garment on premium hanger, minimal negative space",
+    ],
+    cameraStyles: [
+      "wide editorial shot, studio or urban backdrop, dramatic lighting",
+      "close-up fabric detail, shallow DOF, texture and material emphasis",
+      "lifestyle street photography, natural urban ambient light",
+      "full-length portrait, clean background, product showcase composition",
+      "dynamic movement shot, fabric in motion, energy and style",
+    ],
+    emotionalTones: ["bold and aspirational", "stylish and confident", "expressive and authentic", "premium and exclusive"],
+    colorPalette: "bold primaries, black and white editorial, metallic accents",
+  },
+  "gaming": {
+    directions: [
+      "gamer setup close-up, RGB lighting casting colourful shadows, focused player",
+      "epic in-game cinematic screenshot style, dramatic landscape, hero character",
+      "hands on controller, screen glow reflecting on face, intense competitive focus",
+      "streaming setup, ring light and microphone, professional content creator aesthetic",
+      "esports tournament scene, large screens and crowd, competitive energy",
+      "mobile gaming close-up, game UI visible on phone, lifestyle gaming context",
+      "VR headset moment, immersive technology, futuristic neon aesthetic",
+      "premium gaming gear flat lay, controller and headset, RGB ambient light",
+    ],
+    cameraStyles: [
+      "dramatic low angle, RGB lighting as key light, cinematic gamer portrait",
+      "over-shoulder shot, screen content visible, player fully immersed",
+      "close-up on hands and controller, freeze-frame action moment",
+      "wide battlestation shot, full setup, ambient coloured lighting",
+      "dynamic motion blur, competitive esports action energy",
+    ],
+    emotionalTones: ["intense and focused", "excited and hype", "competitive and driven", "immersive and escapist"],
+    colorPalette: "RGB spectrum, deep black, electric blue, neon green",
+  },
+  "anime": {
+    directions: [
+      "dramatic anime-style portrait, character in iconic pose, cinematic lighting",
+      "epic action scene still, speed lines, impact frames, dynamic composition",
+      "emotional character close-up, expressive eyes, soft lighting, vulnerable moment",
+      "scenic wide establishing shot, anime-style environment, atmospheric depth",
+      "power-up sequence, energy swirling around character, glowing effects",
+      "group shot of main cast, diverse characters, heroic composition",
+      "night cityscape with character silhouette, neon reflections below",
+      "training montage moment, determination and growth, sunrise backdrop",
+    ],
+    cameraStyles: [
+      "dynamic low angle, character above camera, epic proportions",
+      "extreme close-up on expressive eyes, emotional depth",
+      "wide panoramic shot, anime environment fully visible, scale emphasis",
+      "action tracking shot, speed and motion blur, energy lines",
+      "silhouette against dramatic sky, backlit emotional composition",
+    ],
+    emotionalTones: ["epic and inspiring", "emotionally intense", "hype and powerful", "melancholic and beautiful"],
+    colorPalette: "vibrant saturated tones, deep navy, glowing energy colours, cherry blossom pink",
+  },
+  "finance": {
+    directions: [
+      "professional at laptop, financial charts on screen, clean modern office",
+      "phone with finance app UI, portfolio numbers glowing, minimal desk",
+      "confident business person, city skyline visible behind, premium lifestyle",
+      "data visualisation close-up, chart insights, clean minimal aesthetic",
+      "person celebrating financial milestone, authentic emotion, home setting",
+      "premium metal credit or debit card, luxury brand close-up",
+      "modern financial office interior, clean architecture, professional lighting",
+      "family planning finances together, laptop open, warm home environment",
+    ],
+    cameraStyles: [
+      "wide professional shot, clean office, natural diffused light",
+      "close-up phone screen, financial UI in focus, shallow DOF",
+      "portrait with city skyline, confident expression, premium aspirational feel",
+      "overhead desk flat lay, minimal devices and financial tools",
+      "medium lifestyle shot, authentic financial planning moment",
+    ],
+    emotionalTones: ["confident and secure", "aspirational and successful", "trustworthy and clear", "empowering and smart"],
+    colorPalette: "deep navy, gold accent, clean white, emerald green",
+  },
+  "events": {
+    directions: [
+      "venue interior, dramatic stage lighting, anticipation before doors open",
+      "crowd at peak moment, hands in air, energy and emotion",
+      "VIP lounge, premium event styling, exclusive atmosphere",
+      "performer on stage, spotlight, crowd silhouettes below",
+      "event signage and branding, premium production, editorial detail",
+      "attendees connecting, candid social moments, warm event lighting",
+      "countdown moment, confetti drop, celebration energy",
+      "exterior venue shot at night, lit-up signage, queue of excited attendees",
+    ],
+    cameraStyles: [
+      "wide venue shot, dramatic stage lighting, crowd depth",
+      "close-up crowd reaction, authentic emotion, shallow DOF",
+      "performer tracking shot, stage energy, motion blur crowd",
+      "editorial detail shot, premium event branding and styling",
+      "golden hour exterior, venue architecture, aspirational feel",
+    ],
+    emotionalTones: ["exciting and electric", "exclusive and prestigious", "joyful and celebratory", "energetic and unforgettable"],
+    colorPalette: "deep black, gold, spotlight white, vibrant accent",
+  },
+  "digital product": {
+    directions: [
+      "laptop lifestyle shot, course or ebook open on screen, aspirational home office",
+      "digital product mockup, clean device display, premium branding",
+      "entrepreneur at work, focused and inspired, natural window light",
+      "student success moment, celebrating a win, authentic positive emotion",
+      "phone showing digital product UI, minimal desk, coffee nearby",
+      "testimonial vibe, happy customer with product visible, lifestyle context",
+      "income or milestone screenshot style, aspiration and proof",
+      "clean digital flat lay, devices showing product, minimal aesthetic",
+    ],
+    cameraStyles: [
+      "wide lifestyle shot, product in natural context, ambient light",
+      "close-up device screen, product UI in sharp focus, shallow DOF",
+      "portrait, entrepreneur or student, product branded background",
+      "overhead flat lay, devices and workspace, clean minimal",
+      "medium shot, authentic learning or work moment, warm tones",
+    ],
+    emotionalTones: ["inspiring and aspirational", "empowering and results-driven", "credible and authoritative", "exciting and possibility-focused"],
+    colorPalette: "clean white, deep navy, gold accent, brand primary",
+  },
+  "local business": {
+    directions: [
+      "welcoming storefront exterior, signage visible, warm natural street light",
+      "business owner portrait, authentic location, friendly and approachable",
+      "happy customer interaction, real transaction moment, community feel",
+      "product or service detail close-up, quality and craftsmanship visible",
+      "behind-the-scenes work moment, skill and craft on proud display",
+      "neighborhood street view, local context, community pride",
+      "team photo at business location, authentic crew, genuine smiles",
+      "before/after service reveal, real results, local customer satisfaction",
+    ],
+    cameraStyles: [
+      "wide storefront shot, natural street light, neighborhood context",
+      "warm portrait of owner or staff, authentic and approachable",
+      "close-up product or service detail, quality emphasis",
+      "lifestyle mid-shot, customer and business interaction, natural light",
+      "editorial documentary style, real unscripted community energy",
+    ],
+    emotionalTones: ["friendly and community-focused", "proud and authentic", "reliable and personal", "warm and inviting"],
+    colorPalette: "warm earth tones, clean white, local brand accent, natural wood",
+  },
+  "business": {
+    directions: [
+      "modern professional at work, clean open-plan office, natural light",
+      "team collaboration, authentic business energy, modern workspace",
+      "product or service reveal, premium presentation, studio quality",
+      "success milestone moment, authentic celebration, real emotion",
+      "brand hero shot, product centred, clean minimal backdrop",
+      "customer using product in lifestyle context, real-world setting",
+      "behind the scenes, business in action, authentic documentary feel",
+      "premium lifestyle, aspiration and quality, clean editorial",
+    ],
+    cameraStyles: [
+      "wide cinematic shot, golden hour lighting, editorial feel",
+      "shallow depth of field, bokeh background, close-up portrait",
+      "overhead lifestyle flat lay, product centred, clean minimal",
+      "mid-shot, natural indoor window light, warm tones",
+      "dramatic studio lighting, premium product hero shot",
+    ],
+    emotionalTones: ["confident and capable", "authentic and real", "aspirational and premium", "trustworthy and established"],
+    colorPalette: "clean white, deep charcoal, gold accent, brand primary",
+  },
+};
+
+function getVisualProfile(brand) {
+  const industry = brand?.industry || "business";
+  return INDUSTRY_VISUAL_PROFILES[industry] || INDUSTRY_VISUAL_PROFILES["business"];
+}
+
 function buildImagePrompt(sceneText, index, brand) {
-  const { brandName, industry, visualWorld } = brand || { brandName: "Brand", industry: "business", visualWorld: "modern lifestyle, clean aesthetics, authentic people" };
-  return `Vertical 9:16 cinematic marketing image for ${brandName}, a ${industry} brand. Scene ${index + 1}: ${visualWorld}. Context: ${sceneText}. Professional commercial photography, authentic emotion, premium production quality, no text on image, TikTok Reels YouTube Shorts ad format.`;
+  const brandName = brand?.brandName || "Brand";
+  const industry = brand?.industry || "business";
+  const profile = getVisualProfile(brand);
+  const direction = profile.directions[index % profile.directions.length];
+  const camera = profile.cameraStyles[index % profile.cameraStyles.length];
+  const emotion = profile.emotionalTones[index % profile.emotionalTones.length];
+  return `Vertical 9:16 cinematic marketing image for ${brandName}, a ${industry} brand. Visual direction: ${direction}. Camera: ${camera}. Mood: ${emotion}. Color palette: ${profile.colorPalette}. Context: ${sceneText}. Professional commercial photography, no text on image, TikTok Reels YouTube Shorts format.`;
 }
 
 function buildVideoPrompt(sceneText, index, brand) {
-  const { brandName, industry, visualWorld } = brand || { brandName: "Brand", industry: "business", visualWorld: "modern lifestyle, clean aesthetics" };
-  return `Create a vertical 9:16 cinematic video clip for ${brandName}, a ${industry} brand. Scene ${index + 1}: ${sceneText}. Visual world: ${visualWorld}. Smooth cinematic camera motion, authentic emotion, premium social media commercial quality, TikTok/Reels/Shorts ready.`;
+  const brandName = brand?.brandName || "Brand";
+  const industry = brand?.industry || "business";
+  const profile = getVisualProfile(brand);
+  const direction = profile.directions[index % profile.directions.length];
+  const camera = profile.cameraStyles[index % profile.cameraStyles.length];
+  return `Vertical 9:16 cinematic video clip for ${brandName}, a ${industry} brand. Scene: ${sceneText}. Visual direction: ${direction}. Camera: ${camera}. Color palette: ${profile.colorPalette}. Smooth cinematic motion, premium social media commercial quality, TikTok/Reels/Shorts ready.`;
 }
 
-// ── Random image variation tables ────────────────────────────────
-const VISUAL_DIRECTIONS = [
-  "single parent after bedtime, exhausted but hopeful, soft glow of phone screen in dark room",
-  "city night dating app ad, single parent checking phone at home after kids are asleep, warm lamp light",
-  "coffee shop first date vibe, two adults laughing over drinks, natural morning light",
-  "premium phone UI close-up, dating app match notification with gold sparkle effect",
-  "happy single parent smiling at phone, genuine emotion, sunlit kitchen morning",
-  "safe mature dating conversation, two adults on a video call, warmth and trust",
-  "modern app launch hero shot, hand holding phone with dating app UI, luxury black and gold palette",
-  "romantic evening, single mom dressed up for a first date, confident smile, city backdrop at night",
-  "single father helping kids with homework, then quietly checking dating app — authentic real-life moment",
-  "premium social ad end card, diverse happy single parents, clean modern lifestyle aesthetic",
-];
-
-const CAMERA_STYLES = [
-  "shallow depth of field, bokeh background, close-up portrait",
-  "wide cinematic shot, golden hour lighting, editorial feel",
-  "mid-shot, natural indoor window light, warm tones",
-  "overhead lifestyle flat lay, phone centered, clean minimal",
-  "dramatic low-key lighting, phone screen glow as key light",
-];
-
-const EMOTIONAL_TONES = [
-  "hopeful and optimistic",
-  "confident and empowered",
-  "vulnerable and authentic",
-  "joyful and relieved",
-  "calm and trusting",
-];
+function buildRandomImagePrompt(sceneText, index, seed, brand) {
+  const brandName = brand?.brandName || "Brand";
+  const industry = brand?.industry || "business";
+  const profile = getVisualProfile(brand);
+  const dir = profile.directions[(index + seed) % profile.directions.length];
+  const cam = profile.cameraStyles[(index * 3 + seed) % profile.cameraStyles.length];
+  const emo = profile.emotionalTones[(index + seed * 2) % profile.emotionalTones.length];
+  return `Vertical 9:16 cinematic marketing image for ${brandName}, a ${industry} brand. Scene ${index + 1}: ${dir}. Camera: ${cam}. Mood: ${emo}. Color palette: ${profile.colorPalette}. Context: ${sceneText}. Realistic, authentic, no text on image, TikTok Reels YouTube Shorts format.`;
+}
 
 // ── Anime random prompt tables ────────────────────────────────────
 const ANIME_GENRES   = ["shonen", "shojo", "isekai", "mecha", "cyberpunk", "dark fantasy", "psychological thriller", "sports"];
