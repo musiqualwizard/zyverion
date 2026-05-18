@@ -858,19 +858,31 @@ function buildRandomImagePrompt(sceneText, index, seed, brand) {
   return `Vertical 9:16 cinematic marketing image for ${brandDesc}. Scene ${index + 1}: ${dir}. Visual world: ${worldDesc}. Emotional tone: ${emo}. Camera: ${cam}. Context: ${sceneText}. Realistic people, authentic emotion, no text on image, TikTok Reels YouTube Shorts ad format.`;
 }
 
-async function resolveProImages(scenes, { imageMode = "mixed", referenceImageUrl = "", settings, brand } = {}) {
-  const seed = Math.floor(Date.now() / 1000) % 97; // prime mod — varies each run
+async function resolveProImages(scenes, { imageMode = "mixed", referenceImageUrl = "", referenceImages = [], settings, brand } = {}) {
+  const seed = Math.floor(Date.now() / 1000) % 97;
   safeLog(`🎨 IMAGE MODE: ${imageMode}  RANDOM SEED: ${seed}`);
 
-  const uploadedFiles = fs.existsSync(UPLOADS_DIR)
+  // Build the ordered pool: caller-supplied URLs first, then scan uploads dir
+  const callerUrls = referenceImages.length > 0
+    ? referenceImages
+    : (referenceImageUrl ? [referenceImageUrl] : []);
+
+  const diskFiles = fs.existsSync(UPLOADS_DIR)
     ? fs.readdirSync(UPLOADS_DIR).filter((f) => /\.(jpg|jpeg|png|gif|webp)$/i.test(f))
     : [];
+
+  // Unified pool of concrete image URLs for reference/mixed fallback use
+  const refPool = callerUrls.length > 0
+    ? callerUrls
+    : diskFiles.map((f) => `http://localhost:${PORT}/uploads/${f}`);
+
+  safeLog(`📦 Reference pool: ${refPool.length} image(s) (caller: ${callerUrls.length}, disk: ${diskFiles.length})`);
+
   const canOpenAI = settings.imageProvider === "openai" && !!settings.openaiApiKey;
   const images = [];
 
   for (let i = 0; i < scenes.length; i++) {
     const text = sceneToText(scenes[i]);
-    // varied prompt for random/mixed-lifestyle scenes; brand prompt for reference scenes
     const useVariedPrompt = imageMode === "random" || (imageMode === "mixed" && i % 2 !== 0);
     const prompt = useVariedPrompt
       ? buildRandomImagePrompt(text, i, seed, brand)
@@ -879,41 +891,32 @@ async function resolveProImages(scenes, { imageMode = "mixed", referenceImageUrl
     let imageUrl = null;
 
     if (imageMode === "reference") {
-      // uploads → referenceImageUrl → OpenAI → placeholder
-      if (uploadedFiles.length > 0) {
-        imageUrl = `http://localhost:${PORT}/uploads/${uploadedFiles[i % uploadedFiles.length]}`;
-      } else if (referenceImageUrl) {
-        imageUrl = referenceImageUrl;
+      // rotate through pool → OpenAI → placeholder
+      if (refPool.length > 0) {
+        imageUrl = refPool[i % refPool.length];
       } else if (canOpenAI) {
         imageUrl = await generateOpenAIImage(prompt, i);
       }
     } else if (imageMode === "random") {
-      // OpenAI first — uploads only as fallback, never reused by choice
-      if (canOpenAI) {
-        imageUrl = await generateOpenAIImage(prompt, i);
-      }
-      if (!imageUrl && uploadedFiles.length > 0) {
-        imageUrl = `http://localhost:${PORT}/uploads/${uploadedFiles[i % uploadedFiles.length]}`;
-      }
+      // OpenAI first, pool only as fallback
+      if (canOpenAI) imageUrl = await generateOpenAIImage(prompt, i);
+      if (!imageUrl && refPool.length > 0) imageUrl = refPool[i % refPool.length];
     } else {
-      // mixed (default): even scenes = brand upload, odd scenes = OpenAI lifestyle
-      if (i % 2 === 0 && uploadedFiles.length > 0) {
-        imageUrl = `http://localhost:${PORT}/uploads/${uploadedFiles[i % uploadedFiles.length]}`;
+      // mixed: even scenes = reference pool, odd scenes = OpenAI lifestyle
+      if (i % 2 === 0 && refPool.length > 0) {
+        imageUrl = refPool[i % refPool.length];
       } else if (canOpenAI) {
         imageUrl = await generateOpenAIImage(prompt, i);
       }
-      // if OpenAI failed on an odd scene, fall back to uploads
-      if (!imageUrl && uploadedFiles.length > 0) {
-        imageUrl = `http://localhost:${PORT}/uploads/${uploadedFiles[i % uploadedFiles.length]}`;
-      }
+      if (!imageUrl && refPool.length > 0) imageUrl = refPool[i % refPool.length];
     }
 
     const isOpenAI = !!imageUrl && imageUrl.includes("/exports/");
-    const isUpload = !!imageUrl && imageUrl.includes("/uploads/");
+    const isUpload = !!imageUrl && (imageUrl.includes("/uploads/") || callerUrls.includes(imageUrl));
 
-    if (isOpenAI)      safeLog(`✅ USING OPENAI IMAGE: Scene ${i + 1}`);
-    else if (isUpload) safeLog(`📁 USING UPLOAD FALLBACK: Scene ${i + 1} → ${path.basename(imageUrl)}`);
-    else               safeLog(`⚠️ USING PLACEHOLDER FALLBACK: Scene ${i + 1}`);
+    if (isUpload)      safeLog(`📁 Scene ${i + 1}: reference[${i % refPool.length}] → ${path.basename(imageUrl)}`);
+    else if (isOpenAI) safeLog(`✅ Scene ${i + 1}: OpenAI generated`);
+    else               safeLog(`⚠️ Scene ${i + 1}: placeholder fallback`);
 
     images.push({
       sceneNumber: i + 1,
@@ -1172,10 +1175,12 @@ async function renderLocalMp4({ adData, titlePrefix = "vstack-zynkro-ad", images
     const sceneFile = path.join(workDir, `scene-${String(i + 1).padStart(2, "0")}.mp4`);
     sceneFiles.push(sceneFile);
 
-    // Resolve local image (priority: passed-in images → adData scenes → adData reference → uploads fallback)
+    // Resolve local image (priority: passed-in images → adData scenes → referenceImages pool → adData reference → uploads fallback)
+    const refImagesPool = adData?.referenceImages || [];
     const candidateUrls = [
       images[i]?.imageUrl, images[i]?.image,
       adData?.scenes?.[i]?.imageUrl, adData?.scenes?.[i]?.image,
+      refImagesPool.length > 0 ? refImagesPool[i % refImagesPool.length] : null,
       adData?.referenceImageUrl, adData?.uploadedReference?.imageUrl,
     ];
     let localImagePath = candidateUrls.map(resolveLocalImagePath).find(Boolean) || null;
@@ -1184,6 +1189,7 @@ async function renderLocalMp4({ adData, titlePrefix = "vstack-zynkro-ad", images
       const fpath = path.join(UPLOADS_DIR, fname);
       if (fs.existsSync(fpath)) localImagePath = fpath;
     }
+    if (localImagePath) safeLog(`   ref pool : image ${refImagesPool.length > 0 ? (i % refImagesPool.length) + 1 : "-"} of ${refImagesPool.length || uploadedLocalFiles.length} selected for scene ${i + 1}`);
 
     const motion = motionStyles[i % motionStyles.length];
     safeLog(`🎞 Scene ${i + 1}/${script.length}`);
@@ -1467,6 +1473,37 @@ app.post("/api/upload-reference", (req, res) => {
   }
 });
 
+app.post("/api/upload-references", (req, res) => {
+  try {
+    analytics.apiHits++;
+    const { files } = req.body; // [{ fileName, mimeType, base64 }, ...]
+    if (!Array.isArray(files) || files.length === 0)
+      return res.status(400).json({ success: false, error: "Missing files array." });
+    if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+
+    safeLog(`📤 Uploading ${files.length} reference image(s)`);
+    const uploaded = [];
+    for (const file of files) {
+      const { fileName, base64 } = file;
+      if (!base64 || !fileName) continue;
+      const ext = path.extname(fileName) || ".jpg";
+      const safeName = `ref-${Date.now()}-${Math.random().toString(36).slice(2, 7)}${ext}`;
+      const filePath = path.join(UPLOADS_DIR, safeName);
+      const b64data = base64.includes(",") ? base64.split(",")[1] : base64;
+      fs.writeFileSync(filePath, Buffer.from(b64data, "base64"));
+      const imageUrl = `http://localhost:${PORT}/uploads/${safeName}`;
+      safeLog(`  ✅ Saved: ${safeName}`);
+      uploaded.push({ imageUrl, fileName: safeName, filePath });
+    }
+    safeLog(`📦 Total uploaded: ${uploaded.length}`);
+    res.json({ success: true, images: uploaded, imageUrls: uploaded.map((u) => u.imageUrl) });
+  } catch (err) {
+    analytics.errors++;
+    safeLog("UPLOAD REFERENCES ERROR:", err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // ================================
 // ADS — ZYNKRO
 // ================================
@@ -1520,7 +1557,7 @@ function handleGenerateAd(req, res) {
 app.post("/api/pro/full-ad", async (req, res) => {
   try {
     analytics.apiHits++;
-    const { idea, optionId, referenceImageUrl, imageMode = "mixed" } = req.body;
+    const { idea, optionId, referenceImageUrl, referenceImages = [], imageMode = "mixed" } = req.body;
     if (!idea) return res.status(400).json({ success: false, error: "Missing idea." });
 
     safeLog("🚀 FULL PACKAGE START");
@@ -1532,6 +1569,7 @@ app.post("/api/pro/full-ad", async (req, res) => {
     const selected = adOptions.find((o) => o.id === optionId) || pick(adOptions);
     safeLog("📋 Brand:", brand.brandName, "| Industry:", brand.industry);
     safeLog("📋 Selected campaign:", selected.id, "—", selected.title);
+    safeLog(`🖼️ Reference images received: ${referenceImages.length}`);
 
     const scenes = buildScenes(selected.script);
     const adData = {
@@ -1542,12 +1580,13 @@ app.post("/api/pro/full-ad", async (req, res) => {
       adOptions,
       script: selected.script,
       scenes,
-      referenceImageUrl: referenceImageUrl || "",
-      uploadedReference: referenceImageUrl ? { imageUrl: referenceImageUrl, referenceImageUrl } : null,
+      referenceImages,
+      referenceImageUrl: referenceImageUrl || referenceImages[0] || "",
+      uploadedReference: referenceImages.length > 0 ? { imageUrl: referenceImages[0] } : (referenceImageUrl ? { imageUrl: referenceImageUrl } : null),
     };
 
     // Step 2 — resolve images via shared helper (supports reference | random | mixed)
-    const proImages = await resolveProImages(scenes, { imageMode, referenceImageUrl, settings, brand });
+    const proImages = await resolveProImages(scenes, { imageMode, referenceImageUrl, referenceImages, settings, brand });
     safeLog(`🎬 Images passed to renderer: ${proImages.map((img) => img.provider).join(", ")}`);
 
     // Step 3 — same as /api/pro/generate-video-clips
@@ -1626,17 +1665,19 @@ app.post("/api/export/video-plan", (req, res) => {
 app.post("/api/pro/generate-images", async (req, res) => {
   try {
     analytics.apiHits++;
-    const { adData, imageMode = "mixed", referenceImageUrl = "" } = req.body;
+    const { adData, imageMode = "mixed", referenceImageUrl = "", referenceImages = [] } = req.body;
     if (!adData) return res.status(400).json({ success: false, error: "Missing adData." });
 
     const settings = loadSettings();
     const scenes = adData.scenes?.length ? adData.scenes : buildScenes(adData.script || []);
     const brand = adData.brandProfile || detectBrand(adData.idea || "");
-    safeLog("🖼️ Pro images:", scenes.length, "scenes  imageMode:", imageMode, "brand:", brand.brandName);
+    const mergedRefs = referenceImages.length > 0 ? referenceImages : (adData.referenceImages || []);
+    safeLog(`🖼️ Pro images: ${scenes.length} scenes  imageMode: ${imageMode}  refs: ${mergedRefs.length}  brand: ${brand.brandName}`);
 
     const images = await resolveProImages(scenes, {
       imageMode,
       referenceImageUrl: referenceImageUrl || adData.referenceImageUrl || "",
+      referenceImages: mergedRefs,
       settings,
       brand,
     });

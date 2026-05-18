@@ -31,7 +31,8 @@ export default function AdStudio() {
   const [proClips, setProClips] = useState(null);
   const [renderedVideo, setRenderedVideo] = useState(null);
   const [fullPackage, setFullPackage] = useState(null);
-  const [referenceImage, setReferenceImage] = useState(null);
+  const [referenceImages, setReferenceImages] = useState<any[]>([]);
+  const [dragOver, setDragOver] = useState(false);
   const [imageMode, setImageMode] = useState("mixed");
   const [renderMode, setRenderMode] = useState<"slideshow" | "cinematic-motion" | "kling-motion">("slideshow");
   const [sceneStatuses, setSceneStatuses] = useState<any[] | null>(null);
@@ -71,43 +72,57 @@ export default function AdStudio() {
     });
   }
 
-  async function uploadReferenceImage(file) {
-    try {
-      if (!file) return;
+  async function uploadReferenceFiles(fileList: FileList | File[]) {
+    const files = Array.from(fileList).filter((f) => f.type.startsWith("image/"));
+    if (!files.length) return;
 
+    try {
       setLoading(true);
-      setActiveStep("Uploading reference image...");
+      setActiveStep(`Uploading ${files.length} image${files.length > 1 ? "s" : ""}...`);
       setError("");
 
-      const base64 = await fileToBase64(file);
-      const data = await requestJson("/api/upload-reference", {
-        fileName: file.name,
-        mimeType: file.type,
-        base64,
+      const encoded = await Promise.all(
+        files.map(async (f) => ({ fileName: f.name, mimeType: f.type, base64: await fileToBase64(f) }))
+      );
+
+      const data = await requestJson("/api/upload-references", { files: encoded });
+
+      const newUploads = data.images.map((img: any) => ({
+        imageUrl: img.imageUrl,
+        fileName: img.fileName,
+      }));
+
+      setReferenceImages((prev) => {
+        const merged = [...prev, ...newUploads];
+        if (adData) {
+          setAdData({
+            ...adData,
+            referenceImages: merged.map((r) => r.imageUrl),
+            referenceImageUrl: merged[0]?.imageUrl || "",
+          });
+        }
+        return merged;
       });
-
-      const uploaded = {
-        imageUrl: data.imageUrl || data.referenceImageUrl,
-        referenceImageUrl: data.referenceImageUrl || data.imageUrl,
-        fileName: data.fileName,
-        filePath: data.filePath,
-      };
-
-      setReferenceImage(uploaded);
-
-      if (adData) {
-        setAdData({
-          ...adData,
-          referenceImageUrl: uploaded.referenceImageUrl,
-          uploadedReference: uploaded,
-        });
-      }
-    } catch (err) {
+    } catch (err: any) {
       setError(err.message);
     } finally {
       setLoading(false);
       setActiveStep("");
     }
+  }
+
+  function removeReferenceImage(index: number) {
+    setReferenceImages((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      if (adData) {
+        setAdData({
+          ...adData,
+          referenceImages: next.map((r) => r.imageUrl),
+          referenceImageUrl: next[0]?.imageUrl || "",
+        });
+      }
+      return next;
+    });
   }
 
   async function generateAd() {
@@ -119,16 +134,18 @@ export default function AdStudio() {
       setError("");
       resetOutputs();
 
+      const refUrls = referenceImages.map((r) => r.imageUrl);
       const data = await requestJson("/api/generate-ad", {
         idea,
         optionId: optionId || undefined,
-        referenceImageUrl: referenceImage?.referenceImageUrl || "",
+        referenceImages: refUrls,
+        referenceImageUrl: refUrls[0] || "",
       });
 
       setAdData({
         ...data,
-        referenceImageUrl: referenceImage?.referenceImageUrl || data.referenceImageUrl || "",
-        uploadedReference: referenceImage,
+        referenceImages: refUrls,
+        referenceImageUrl: refUrls[0] || data.referenceImageUrl || "",
       });
     } catch (err) {
       setError(err.message);
@@ -164,13 +181,15 @@ export default function AdStudio() {
       setActiveStep("Generating pro image prompts/assets...");
       setError("");
 
+      const refUrls = referenceImages.map((r) => r.imageUrl);
       const data = await requestJson("/api/pro/generate-images", {
         adData: {
           ...adData,
-          referenceImageUrl: referenceImage?.referenceImageUrl || adData.referenceImageUrl || "",
-          uploadedReference: referenceImage,
+          referenceImages: refUrls.length > 0 ? refUrls : (adData.referenceImages || []),
+          referenceImageUrl: refUrls[0] || adData.referenceImageUrl || "",
         },
-        referenceImageUrl: referenceImage?.referenceImageUrl || adData.referenceImageUrl || "",
+        referenceImages: refUrls,
+        referenceImageUrl: refUrls[0] || adData.referenceImageUrl || "",
         imageMode,
       });
       setProImages(data);
@@ -208,11 +227,12 @@ export default function AdStudio() {
       setActiveStep("Rendering downloadable MP4...");
       setError("");
 
+      const refUrls = referenceImages.map((r) => r.imageUrl);
       const data = await requestJson("/api/render-pro-video", {
         adData: {
           ...adData,
-          referenceImageUrl: referenceImage?.referenceImageUrl || adData.referenceImageUrl || "",
-          uploadedReference: referenceImage,
+          referenceImages: refUrls.length > 0 ? refUrls : (adData.referenceImages || []),
+          referenceImageUrl: refUrls[0] || adData.referenceImageUrl || "",
         },
         images: proImages?.images || [],
         script: adData?.script || [],
@@ -236,10 +256,12 @@ export default function AdStudio() {
       setError("");
       resetOutputs();
 
+      const refUrls = referenceImages.map((r) => r.imageUrl);
       const data = await requestJson("/api/pro/full-ad", {
         idea,
         optionId: optionId || undefined,
-        referenceImageUrl: referenceImage?.referenceImageUrl || "",
+        referenceImages: refUrls,
+        referenceImageUrl: refUrls[0] || "",
         imageMode,
       });
 
@@ -268,11 +290,12 @@ export default function AdStudio() {
       setError("");
       setSceneStatuses(null);
 
+      const refUrls = referenceImages.map((r) => r.imageUrl);
       const data = await requestJson("/api/zyverion/render-commercial", {
         adData: {
           ...adData,
-          referenceImageUrl: referenceImage?.referenceImageUrl || adData.referenceImageUrl || "",
-          uploadedReference: referenceImage,
+          referenceImages: refUrls.length > 0 ? refUrls : (adData.referenceImages || []),
+          referenceImageUrl: refUrls[0] || adData.referenceImageUrl || "",
         },
         images: proImages?.images || [],
         renderMode,
@@ -332,25 +355,105 @@ export default function AdStudio() {
 
 
 
-        <div style={uploadPanel}>
-          <div>
-            <h3 style={{ marginTop: 0 }}>📤 Reference Image</h3>
-            <p style={muted}>Upload a logo, product photo, brand mockup, or reference image so the ad has something visual to work from.</p>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => uploadReferenceImage(e.target.files?.[0])}
-              style={fileInput}
-              disabled={loading}
-            />
-            {referenceImage && (
-              <p style={successText}>✅ Reference uploaded: {referenceImage.fileName}</p>
-            )}
+        <div
+          style={{
+            ...uploadPanel,
+            flexDirection: "column",
+            border: dragOver ? "2px dashed #06b6d4" : "2px dashed rgba(255,255,255,0.12)",
+            borderRadius: 14,
+            padding: 20,
+            background: dragOver ? "rgba(6,182,212,0.07)" : "rgba(255,255,255,0.02)",
+            transition: "all 0.2s",
+          }}
+          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+            if (e.dataTransfer.files.length) uploadReferenceFiles(e.dataTransfer.files);
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16 }}>
+            <div style={{ flex: 1 }}>
+              <h3 style={{ marginTop: 0 }}>📤 Reference Images</h3>
+              <p style={muted}>
+                Upload logos, product photos, or brand mockups — drag &amp; drop or multi-select.
+                Images rotate across scenes.
+              </p>
+              <label style={{
+                display: "inline-block",
+                padding: "10px 18px",
+                background: "linear-gradient(to right, #06b6d4, #3b82f6)",
+                borderRadius: 10,
+                cursor: loading ? "not-allowed" : "pointer",
+                fontWeight: 700,
+                fontSize: 14,
+                opacity: loading ? 0.5 : 1,
+              }}>
+                {referenceImages.length > 0 ? `＋ Add More Images` : `Choose Images`}
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  style={{ display: "none" }}
+                  disabled={loading}
+                  onChange={(e) => e.target.files && uploadReferenceFiles(e.target.files)}
+                />
+              </label>
+              {referenceImages.length > 0 && (
+                <span style={{ marginLeft: 12, color: "#22c55e", fontWeight: 700, fontSize: 14 }}>
+                  ✅ {referenceImages.length} image{referenceImages.length > 1 ? "s" : ""} ready
+                </span>
+              )}
+            </div>
           </div>
 
-          {referenceImage?.imageUrl && (
-            <div style={referencePreviewBox}>
-              <img src={referenceImage.imageUrl} alt="Uploaded reference" style={referencePreview} />
+          {referenceImages.length > 0 && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
+              {referenceImages.map((img, idx) => (
+                <div key={idx} style={{ position: "relative" }}>
+                  <img
+                    src={img.imageUrl}
+                    alt={img.fileName}
+                    title={img.fileName}
+                    style={{
+                      width: 80,
+                      height: 80,
+                      objectFit: "cover",
+                      borderRadius: 10,
+                      border: "2px solid rgba(255,255,255,0.15)",
+                    }}
+                  />
+                  <button
+                    onClick={() => removeReferenceImage(idx)}
+                    title="Remove"
+                    style={{
+                      position: "absolute",
+                      top: -6,
+                      right: -6,
+                      width: 20,
+                      height: 20,
+                      borderRadius: "50%",
+                      background: "#ef4444",
+                      border: "none",
+                      color: "white",
+                      cursor: "pointer",
+                      fontSize: 11,
+                      fontWeight: 900,
+                      lineHeight: "20px",
+                      padding: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    ×
+                  </button>
+                  <div style={{ fontSize: 10, color: "#94a3b8", textAlign: "center", marginTop: 3, maxWidth: 80, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    [{idx + 1}]
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
