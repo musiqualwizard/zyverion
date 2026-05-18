@@ -1,0 +1,158 @@
+{
+  "exportId": 1778974244662,
+  "provider": "kling",
+  "status": "batch-submitted",
+  "jobs": [
+    {
+      "sceneNumber": 1,
+      "text": "",
+      "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 1 — Opening cinematic shot: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "679b71cd-c917-4933-a039-bdb3b3ac88a0"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 1 — Opening cinematic shot: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/uploads/1000003573.jpg",
+        "image_url": "http://localhost:5000/uploads/1000003573.jpg"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    },
+    {
+      "sceneNumber": 2,
+      "text": "",
+      "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 2 — Hero introduction and emotional close-up: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "474b53ca-c63f-4cff-95f5-17e900465f61"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 2 — Hero introduction and emotional close-up: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/uploads/1000003574.jpg",
+        "image_url": "http://localhost:5000/uploads/1000003574.jpg"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    },
+    {
+      "sceneNumber": 3,
+      "text": "",
+      "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 3 — Enemy reveal with dramatic power surge: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "7c3b7efd-dc16-423d-b8d7-bb65f0fa2c4c"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 3 — Enemy reveal with dramatic power surge: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/uploads/1000003575.jpg",
+        "image_url": "http://localhost:5000/uploads/1000003575.jpg"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    },
+    {
+      "sceneNumber": 4,
+      "text": "",
+      "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 4 — First clash with speed lines and impact frames: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "3950b6e8-7ca7-4f15-9c7c-43015f1120c5"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 4 — First clash with speed lines and impact frames: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/uploads/1000003576.jpg",
+        "image_url": "http://localhost:5000/uploads/1000003576.jpg"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    },
+    {
+      "sceneNumber": 5,
+      "text": "",
+      "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 5 — Transformation and energy explosion: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "dce75d21-d880-4f92-ba24-11ea25476719"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 5 — Transformation and energy explosion: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/uploads/1000003577.jpg",
+        "image_url": "http://localhost:5000/uploads/1000003577.jpg"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    },
+    {
+      "sceneNumber": 6,
+      "text": "",
+      "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 6 — Final attack and cliffhanger ending: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "3ced6ad6-906d-4acf-900e-a865ca656c26"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a 5-second vertical 9:16 cinematic anime video clip. Scene 6 — Final attack and cliffhanger ending: A young warrior unlocks blue lightning powers and fights a shadow demon in the rain.. Full character movement, cinematic camera motion, glowing energy, impact frames, speed lines, smooth anime action. TikTok/YouTube Shorts/Instagram Reels ready.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/uploads/1000003578.jpg",
+        "image_url": "http://localhost:5000/uploads/1000003578.jpg"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    }
+  ],
+  "createdAt": "2026-05-16T23:30:44.662Z"
+}

@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node --check \"D:/vstack-llm/server/server.js\")",
+      "Bash(netstat -ano)",
+      "Bash(findstr \":5000 \")",
+      "Bash(findstr LISTENING)",
+      "Bash(curl -s http://localhost:5000/api/anime/projects)",
+      "Bash(python -m json.tool)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
+    ]
+  }
+}

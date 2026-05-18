@@ -1,0 +1,133 @@
+{
+  "exportId": 1779004769704,
+  "provider": "kling",
+  "status": "batch-submitted",
+  "jobs": [
+    {
+      "sceneNumber": 1,
+      "text": "",
+      "prompt": "Create a vertical 9:16 anime video clip. Scene: Cinematic battle sequence between a hero with water powers and an ancient god, showcasing dynamic movements and vibrant energy effects, 9:16 format, modern anime style.. Motion: full animation, dynamic camera, energy effects. Style: Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "d7fa11e1-8946-40eb-b5f2-b59ba61eedb8"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a vertical 9:16 anime video clip. Scene: Cinematic battle sequence between a hero with water powers and an ancient god, showcasing dynamic movements and vibrant energy effects, 9:16 format, modern anime style.. Motion: full animation, dynamic camera, energy effects. Style: Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/exports/zynkro-scene-1779004533829-1.png",
+        "image_url": "http://localhost:5000/exports/zynkro-scene-1779004533829-1.png"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    },
+    {
+      "sceneNumber": 2,
+      "text": "",
+      "prompt": "Create a vertical 9:16 anime video clip. Scene: The hero unleashing powerful water attacks in a dramatic fight scene, slow-motion impacts, emphasizing emotional stakes, vertical framing.. Motion: full animation, dynamic camera, energy effects. Style: Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "c1fb285f-adc0-4272-b10f-39fe8d3cbc0f"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a vertical 9:16 anime video clip. Scene: The hero unleashing powerful water attacks in a dramatic fight scene, slow-motion impacts, emphasizing emotional stakes, vertical framing.. Motion: full animation, dynamic camera, energy effects. Style: Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/exports/zynkro-scene-1779004587547-2.png",
+        "image_url": "http://localhost:5000/exports/zynkro-scene-1779004587547-2.png"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    },
+    {
+      "sceneNumber": 3,
+      "text": "",
+      "prompt": "Create a vertical 9:16 anime video clip. Scene: An emotional moment of contemplation after battle, focusing on character expressions, somber music overlay, vertical cinematic style.. Motion: full animation, dynamic camera, energy effects. Style: Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "83c77102-9485-48a0-bde1-331c6981c8f5"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a vertical 9:16 anime video clip. Scene: An emotional moment of contemplation after battle, focusing on character expressions, somber music overlay, vertical cinematic style.. Motion: full animation, dynamic camera, energy effects. Style: Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/exports/zynkro-scene-1779004643351-3.png",
+        "image_url": "http://localhost:5000/exports/zynkro-scene-1779004643351-3.png"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    },
+    {
+      "sceneNumber": 4,
+      "text": "",
+      "prompt": "Create a vertical 9:16 anime video clip. Scene: Fast-paced hand-to-hand combat highlighting water manipulation, quick cuts and dramatic angles, creating an intense atmosphere, 9:16 vertical.. Motion: full animation, dynamic camera, energy effects. Style: Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "62321aa4-90cf-4acf-a677-036a07bf67d1"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a vertical 9:16 anime video clip. Scene: Fast-paced hand-to-hand combat highlighting water manipulation, quick cuts and dramatic angles, creating an intense atmosphere, 9:16 vertical.. Motion: full animation, dynamic camera, energy effects. Style: Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/exports/zynkro-scene-1779004700790-4.png",
+        "image_url": "http://localhost:5000/exports/zynkro-scene-1779004700790-4.png"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    },
+    {
+      "sceneNumber": 5,
+      "text": "",
+      "prompt": "Create a vertical 9:16 anime video clip. Scene: The hero's transformation sequence, showcasing the struggle between humanity and the monster within, blending action and emotional depth.. Motion: full animation, dynamic camera, energy effects. Style: Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art.",
+      "success": false,
+      "provider": "kling",
+      "status": "submit-failed",
+      "httpStatus": 400,
+      "error": "File is not in a valid base64 format",
+      "data": {
+        "code": 1201,
+        "message": "File is not in a valid base64 format",
+        "request_id": "eba6a202-d4f7-48df-93bb-fc2696a723b1"
+      },
+      "payload": {
+        "model": "kling-v1",
+        "prompt": "Create a vertical 9:16 anime video clip. Scene: The hero's transformation sequence, showcasing the struggle between humanity and the monster within, blending action and emotional depth.. Motion: full animation, dynamic camera, energy effects. Style: Modern cinematic shonen anime, glowing energy, dramatic lighting, sharp line art.",
+        "duration": 5,
+        "aspect_ratio": "9:16",
+        "quality": "360p",
+        "image": "http://localhost:5000/uploads/1000003577.jpg",
+        "image_url": "http://localhost:5000/uploads/1000003577.jpg"
+      },
+      "url": "https://api.klingai.com/v1/videos/image2video"
+    }
+  ],
+  "createdAt": "2026-05-17T07:59:29.704Z"
+}

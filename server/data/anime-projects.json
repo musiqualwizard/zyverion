@@ -1,0 +1,28 @@
+[
+  {
+    "id": "anime-1779003777033",
+    "title": "Shadow Pulse",
+    "animeStyle": "Modern cinematic shonen, glowing dark energy, sharp line art",
+    "genre": "shonen",
+    "worldDescription": "A world where 10% of humans are born with elemental shadow powers",
+    "mainCharacters": [
+      {
+        "name": "Kai",
+        "role": "hero",
+        "age": "17",
+        "outfit": "dark hoodie with glowing seams",
+        "hair": "silver with black tips",
+        "powers": "shadow void manipulation",
+        "personality": "quiet but explosive when pushed",
+        "referencePrompt": "Character: Kai, 17-year-old male hero. Dark hoodie with glowing purple seams. Silver hair with black tips. Shadow void powers � dark energy tendrils and void explosions. Determined expression, lean athletic build."
+      }
+    ],
+    "characterReferencePrompts": [
+      "Character: Kai, 17-year-old male hero. Dark hoodie with glowing purple seams. Silver hair with black tips. Shadow void powers � dark energy tendrils and void explosions. Determined expression, lean athletic build."
+    ],
+    "visualStylePrompt": "",
+    "episodes": [],
+    "createdAt": "2026-05-17T07:42:57.033Z",
+    "updatedAt": "2026-05-17T07:42:57.033Z"
+  }
+]
