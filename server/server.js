@@ -1779,6 +1779,330 @@ app.post("/api/anime/kling-render", async (req, res) => {
 });
 
 // ================================
+// ZYVERION COMMERCIAL ENGINE
+// ================================
+
+function downloadVideoFile(url, destPath) {
+  return new Promise((resolve, reject) => {
+    const protocol = url.startsWith("https") ? require("https") : require("http");
+    const file = fs.createWriteStream(destPath);
+    const req = protocol.get(url, (response) => {
+      if (response.statusCode !== 200) {
+        file.close();
+        fs.unlink(destPath, () => {});
+        reject(new Error(`Download failed: HTTP ${response.statusCode} for ${path.basename(url)}`));
+        return;
+      }
+      response.pipe(file);
+      file.on("finish", () => { file.close(); resolve(); });
+      file.on("error", (err) => { file.close(); fs.unlink(destPath, () => {}); reject(err); });
+    });
+    req.on("error", (err) => { file.close(); fs.unlink(destPath, () => {}); reject(err); });
+  });
+}
+
+async function pollKlingUntilDone(taskId, maxWaitMs = 300000) {
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    const result = await checkKlingStatus(taskId);
+    if (result.videoUrl) return result;
+    const st = (result.status || "").toLowerCase();
+    if (st === "failed" || st === "error") {
+      throw new Error(`Kling job failed: ${result.data?.message || result.error || "unknown"}`);
+    }
+    await new Promise((r) => setTimeout(r, 10000));
+  }
+  throw new Error(`Kling job ${taskId} timed out after ${maxWaitMs / 1000}s`);
+}
+
+async function stitchLocalClips({ clips, adData, workDir, outputPath }) {
+  const brandProfile = adData?.brandProfile;
+  const overlayBrandName = (brandProfile?.brandName || "Zyverion").toUpperCase();
+  const overlayCTA = escapeFfmpegText((brandProfile?.CTA || "Learn more today").slice(0, 48).toUpperCase());
+  const fontFile = findFontFile();
+  const fp = fontFile ? `fontfile=${fontFile.replace(/\\/g, "/")}:` : "";
+
+  const overlaidPaths = [];
+  for (let i = 0; i < clips.length; i++) {
+    const { localPath, caption } = clips[i];
+    const outPath = path.join(workDir, `overlaid-${String(i + 1).padStart(2, "0")}.mp4`);
+    const captionLines = buildCaptionLines(caption || "");
+
+    const vfParts = [
+      `drawbox=x=0:y=0:w=1080:h=200:color=black@0.58:t=fill`,
+      `drawbox=x=80:y=195:w=920:h=3:color=0xfacc15@0.9:t=fill`,
+      `drawtext=${fp}text='${escapeFfmpegText(overlayBrandName)}':fontcolor=yellow:fontsize=52:x=(w-text_w)/2:y=72`,
+      `drawbox=x=0:y=1590:w=1080:h=330:color=black@0.65:t=fill`,
+      ...captionLines.map((line, idx) =>
+        `drawtext=${fp}text='${escapeFfmpegText(line)}':fontcolor=white:fontsize=32:x=(w-text_w)/2:y=${1618 + idx * 52}`
+      ),
+      `drawtext=${fp}text='${overlayCTA}':fontcolor=yellow:fontsize=36:x=(w-text_w)/2:y=1856`,
+    ];
+
+    await runFfmpegSafe([
+      "-y", "-i", localPath,
+      "-vf", vfParts.join(","),
+      "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+      outPath,
+    ], `overlay scene ${i + 1}`, 120000);
+    overlaidPaths.push(outPath);
+  }
+
+  if (overlaidPaths.length === 1) {
+    await runFfmpegSafe(
+      ["-y", "-i", overlaidPaths[0], "-c", "copy", "-movflags", "+faststart", outputPath],
+      "final copy", 30000
+    );
+  } else {
+    const listPath = path.join(workDir, "concat-list.txt");
+    fs.writeFileSync(listPath, overlaidPaths.map((p) => `file '${p.replace(/\\/g, "/")}'`).join("\n"));
+    await runFfmpegSafe(
+      ["-y", "-f", "concat", "-safe", "0", "-i", listPath, "-c", "copy", "-movflags", "+faststart", outputPath],
+      "concat stitch", 120000
+    );
+  }
+}
+
+// POST /api/zyverion/render-commercial
+app.post("/api/zyverion/render-commercial", async (req, res) => {
+  try {
+    analytics.apiHits++;
+    const { adData, images = [], renderMode = "slideshow" } = req.body;
+    if (!adData) return res.status(400).json({ success: false, error: "Missing adData." });
+
+    safeLog(`🎬 zyverion/render-commercial: mode=${renderMode}`);
+
+    if (renderMode === "slideshow" || renderMode === "cinematic-motion") {
+      const result = await renderLocalMp4({ adData, titlePrefix: "zyverion-commercial", images });
+      analytics.videosRendered++;
+      return res.json({ ...result, renderMode });
+    }
+
+    if (renderMode === "kling-motion") {
+      const settings = loadSettings();
+      const brand = adData.brandProfile || detectBrand(adData.idea || "");
+      const scenes = adData.scenes?.length ? adData.scenes : buildScenes(adData.script || []);
+      const exportId = Date.now();
+      const workDir = path.join(EXPORT_DIR, `render-${exportId}`);
+      fs.mkdirSync(workDir, { recursive: true });
+
+      const sceneStatuses = scenes.map((s, i) => ({
+        sceneNumber: i + 1,
+        text: sceneToText(s),
+        status: "pending",
+        imageUrl: null,
+        taskId: null,
+        videoUrl: null,
+        localPath: null,
+        error: null,
+      }));
+
+      const saveStatus = () =>
+        fs.writeFileSync(
+          path.join(workDir, "render-status.json"),
+          JSON.stringify({ exportId, renderMode, sceneStatuses, updatedAt: new Date().toISOString() }, null, 2)
+        );
+      saveStatus();
+
+      // Step 1 — resolve images (passed-in → OpenAI generate → none)
+      const canOpenAI = settings.imageProvider === "openai" && !!settings.openaiApiKey;
+      for (let i = 0; i < scenes.length; i++) {
+        const passedUrl = images[i]?.imageUrl || images[i]?.image || "";
+        const local = resolveLocalImagePath(passedUrl);
+        if (local) {
+          sceneStatuses[i].imageUrl = `http://localhost:${PORT}/uploads/${path.basename(local)}`;
+        } else if (passedUrl) {
+          sceneStatuses[i].imageUrl = passedUrl;
+        } else if (canOpenAI) {
+          sceneStatuses[i].status = "generating-image";
+          saveStatus();
+          const generated = await generateOpenAIImage(buildImagePrompt(sceneStatuses[i].text, i, brand), i);
+          sceneStatuses[i].imageUrl = generated || null;
+        }
+        sceneStatuses[i].status = sceneStatuses[i].imageUrl ? "image-ready" : "no-image";
+        saveStatus();
+        safeLog(`🖼 Scene ${i + 1}: ${sceneStatuses[i].status} — ${sceneStatuses[i].imageUrl || "no image"}`);
+      }
+
+      // Step 2 — submit Kling jobs
+      for (let i = 0; i < scenes.length; i++) {
+        sceneStatuses[i].status = "generating-motion";
+        saveStatus();
+        const prompt = `Cinematic vertical 9:16 commercial video. Brand: ${brand.brandName}. Scene: ${sceneStatuses[i].text}. Smooth camera movement, professional lighting, premium feel.`;
+        const job = await submitKlingJob({
+          prompt,
+          imageUrl: sceneStatuses[i].imageUrl || "",
+          duration: 5,
+          aspectRatio: "9:16",
+          quality: settings.klingQuality || "720p",
+          mode: sceneStatuses[i].imageUrl ? "image-to-video" : "text-to-video",
+        });
+        sceneStatuses[i].taskId = job.taskId || null;
+        if (!job.success || !job.taskId) {
+          sceneStatuses[i].status = "kling-failed";
+          sceneStatuses[i].error = job.message || job.error || "Kling submission failed";
+        }
+        saveStatus();
+        safeLog(`🚀 Scene ${i + 1}: Kling job ${sceneStatuses[i].taskId || "none"} — ${sceneStatuses[i].status}`);
+      }
+
+      const submittedScenes = sceneStatuses.filter((s) => s.taskId);
+      if (!submittedScenes.length) {
+        safeLog("⚠️ No Kling jobs submitted — falling back to cinematic-motion");
+        const result = await renderLocalMp4({ adData, titlePrefix: "zyverion-commercial", images });
+        analytics.videosRendered++;
+        return res.json({ ...result, renderMode: "slideshow-fallback", fallbackReason: sceneStatuses[0]?.error || "Kling credentials missing or all submissions failed.", sceneStatuses });
+      }
+
+      // Step 3 — poll all jobs concurrently
+      await Promise.allSettled(
+        submittedScenes.map(async (s) => {
+          try {
+            const done = await pollKlingUntilDone(s.taskId, 300000);
+            s.videoUrl = done.videoUrl || null;
+            s.status = s.videoUrl ? "downloading" : "kling-no-video";
+          } catch (err) {
+            s.status = "poll-failed";
+            s.error = err.message;
+          }
+          saveStatus();
+          safeLog(`🎞 Scene ${s.sceneNumber}: ${s.status} — ${s.videoUrl || s.error || "no url"}`);
+        })
+      );
+
+      // Step 4 — download clips
+      const readyClips = [];
+      for (let i = 0; i < sceneStatuses.length; i++) {
+        const s = sceneStatuses[i];
+        if (!s.videoUrl) continue;
+        const clipPath = path.join(workDir, `kling-scene-${String(i + 1).padStart(2, "0")}.mp4`);
+        try {
+          await downloadVideoFile(s.videoUrl, clipPath);
+          s.localPath = clipPath;
+          s.status = "downloaded";
+          readyClips.push({ localPath: clipPath, caption: s.text });
+        } catch (err) {
+          s.status = "download-failed";
+          s.error = err.message;
+        }
+        saveStatus();
+      }
+
+      if (!readyClips.length) {
+        safeLog("⚠️ No clips downloaded — falling back to slideshow");
+        const result = await renderLocalMp4({ adData, titlePrefix: "zyverion-commercial", images });
+        analytics.videosRendered++;
+        return res.json({ ...result, renderMode: "slideshow-fallback", fallbackReason: "No Kling clips available for download.", sceneStatuses });
+      }
+
+      // Step 5 — add overlays + stitch
+      for (const s of sceneStatuses) if (s.status === "downloaded") s.status = "stitching";
+      saveStatus();
+
+      const outputFile = `zyverion-commercial-${exportId}.mp4`;
+      const outputPath = path.join(EXPORT_DIR, outputFile);
+      await stitchLocalClips({ clips: readyClips, adData, workDir, outputPath });
+
+      for (const s of sceneStatuses) if (s.status === "stitching") s.status = "completed";
+      saveStatus();
+
+      analytics.videosRendered++;
+      const outputUrl = `http://localhost:${PORT}/exports/${outputFile}`;
+      safeLog(`✅ Kling commercial complete: ${outputFile} — ${readyClips.length}/${scenes.length} clips`);
+
+      return res.json({
+        success: true,
+        renderMode: "kling-motion",
+        downloadUrl: outputUrl,
+        videoUrl: outputUrl,
+        fileName: outputFile,
+        duration: readyClips.length * 5,
+        message: `✅ Zyverion commercial rendered with ${readyClips.length}/${scenes.length} Kling motion clips.`,
+        voiceProvider: "Kling + FFmpeg Stitch",
+        sceneStatuses,
+      });
+    }
+
+    res.status(400).json({ success: false, error: `Unknown renderMode: ${renderMode}. Use slideshow, cinematic-motion, or kling-motion.` });
+  } catch (err) {
+    analytics.errors++;
+    safeLog("RENDER COMMERCIAL ERROR:", err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// POST /api/zyverion/render-scene-motion
+app.post("/api/zyverion/render-scene-motion", async (req, res) => {
+  try {
+    analytics.apiHits++;
+    const { scene, imageUrl, duration, prompt: customPrompt, brand } = req.body;
+    const text = sceneToText(scene || {});
+    if (!text && !customPrompt) return res.status(400).json({ success: false, error: "Missing scene text or prompt." });
+
+    const brandName = brand?.brandName || "Zyverion";
+    const settings = loadSettings();
+    const prompt = customPrompt || `Cinematic vertical 9:16 commercial video. Brand: ${brandName}. Scene: ${text}. Smooth camera movement, professional lighting, premium brand feel.`;
+    const result = await submitKlingJob({
+      prompt,
+      imageUrl,
+      duration: duration || 5,
+      aspectRatio: "9:16",
+      quality: settings.klingQuality || "720p",
+      mode: imageUrl ? "image-to-video" : "text-to-video",
+    });
+
+    res.json({
+      ...result,
+      scene: text,
+      prompt,
+      statusPollUrl: result.taskId ? `http://localhost:${PORT}/api/kling/status/${result.taskId}` : null,
+    });
+  } catch (err) {
+    analytics.errors++;
+    safeLog("RENDER SCENE MOTION ERROR:", err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// POST /api/zyverion/stitch-scenes
+app.post("/api/zyverion/stitch-scenes", async (req, res) => {
+  try {
+    analytics.apiHits++;
+    const { scenes, adData } = req.body;
+    if (!scenes?.length) return res.status(400).json({ success: false, error: "Missing scenes array. Each scene needs { videoUrl, caption }." });
+
+    const exportId = Date.now();
+    const workDir = path.join(EXPORT_DIR, `render-${exportId}`);
+    fs.mkdirSync(workDir, { recursive: true });
+
+    const clips = [];
+    for (let i = 0; i < scenes.length; i++) {
+      const { videoUrl, caption } = scenes[i];
+      if (!videoUrl) { safeLog(`⚠️ stitch-scenes: scene ${i + 1} missing videoUrl — skipping`); continue; }
+      const localPath = path.join(workDir, `clip-${String(i + 1).padStart(2, "0")}.mp4`);
+      safeLog(`⬇ Downloading clip ${i + 1}: ${videoUrl}`);
+      await downloadVideoFile(videoUrl, localPath);
+      clips.push({ localPath, caption: caption || "" });
+    }
+
+    if (!clips.length) return res.status(400).json({ success: false, error: "No valid video clips to stitch." });
+
+    const outputFile = `zyverion-stitched-${exportId}.mp4`;
+    const outputPath = path.join(EXPORT_DIR, outputFile);
+    await stitchLocalClips({ clips, adData: adData || {}, workDir, outputPath });
+
+    analytics.videosRendered++;
+    const outputUrl = `http://localhost:${PORT}/exports/${outputFile}`;
+    safeLog(`✅ Stitch complete: ${outputFile} — ${clips.length} clip(s)`);
+    res.json({ success: true, downloadUrl: outputUrl, videoUrl: outputUrl, fileName: outputFile, clipsStitched: clips.length });
+  } catch (err) {
+    analytics.errors++;
+    safeLog("STITCH SCENES ERROR:", err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ================================
 // N8N / ANALYTICS / HELP
 // ================================
 
@@ -1833,6 +2157,9 @@ app.get("/api/help", (req, res) => {
       "POST /api/render-video",
       "POST /api/render-pro-video",
       "POST /api/pro/full-ad",
+      "POST /api/zyverion/render-commercial",
+      "POST /api/zyverion/render-scene-motion",
+      "POST /api/zyverion/stitch-scenes",
       "POST /api/n8n/run",
       "GET /api/analytics",
       "GET /api/help"

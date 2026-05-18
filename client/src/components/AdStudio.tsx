@@ -33,6 +33,8 @@ export default function AdStudio() {
   const [fullPackage, setFullPackage] = useState(null);
   const [referenceImage, setReferenceImage] = useState(null);
   const [imageMode, setImageMode] = useState("mixed");
+  const [renderMode, setRenderMode] = useState<"slideshow" | "cinematic-motion" | "kling-motion">("slideshow");
+  const [sceneStatuses, setSceneStatuses] = useState<any[] | null>(null);
   const [error, setError] = useState("");
 
   function resetOutputs() {
@@ -254,6 +256,38 @@ export default function AdStudio() {
     }
   }
 
+  async function renderCommercial() {
+    try {
+      if (!adData) throw new Error("Generate an ad first.");
+      setLoading(true);
+      setActiveStep(
+        renderMode === "kling-motion"
+          ? "Submitting to Kling — this takes 2–5 min per scene..."
+          : "Rendering commercial..."
+      );
+      setError("");
+      setSceneStatuses(null);
+
+      const data = await requestJson("/api/zyverion/render-commercial", {
+        adData: {
+          ...adData,
+          referenceImageUrl: referenceImage?.referenceImageUrl || adData.referenceImageUrl || "",
+          uploadedReference: referenceImage,
+        },
+        images: proImages?.images || [],
+        renderMode,
+      });
+
+      setRenderedVideo(data);
+      if (data.sceneStatuses) setSceneStatuses(data.sceneStatuses);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setActiveStep("");
+    }
+  }
+
   function copyText(text) {
     navigator.clipboard.writeText(text || "");
   }
@@ -359,6 +393,27 @@ export default function AdStudio() {
             : "Alternates: brand upload for even scenes, fresh OpenAI lifestyle for odd scenes."}
         </p>
 
+        <label style={label}>Render Mode</label>
+        <div style={modePicker}>
+          {(["slideshow", "cinematic-motion", "kling-motion"] as const).map((m) => (
+            <button
+              key={m}
+              style={m === renderMode ? modeActive : modeBtn}
+              onClick={() => setRenderMode(m)}
+              disabled={loading}
+            >
+              {m === "slideshow" ? "📽 Slideshow" : m === "cinematic-motion" ? "🎞 Cinematic" : "🚀 Kling Motion"}
+            </button>
+          ))}
+        </div>
+        <p style={modeMuted}>
+          {renderMode === "slideshow"
+            ? "Ken Burns zoom on images. Fast. Works without Kling keys."
+            : renderMode === "cinematic-motion"
+            ? "Enhanced Ken Burns with xfade dissolves. Premium look, no Kling needed."
+            : "Real Kling-generated motion clips stitched together. Requires Kling API keys. Takes 2–5 min."}
+        </p>
+
         <div style={buttonRow}>
           <button style={btn} onClick={generateAd} disabled={loading}>
             ⚡ Generate Ad
@@ -384,6 +439,10 @@ export default function AdStudio() {
 
               <button style={greenBtn} onClick={renderProVideo} disabled={loading}>
                 🎬 Render MP4
+              </button>
+
+              <button style={cinemaBtn} onClick={renderCommercial} disabled={loading}>
+                🚀 Render Commercial
               </button>
             </>
           )}
@@ -563,6 +622,26 @@ export default function AdStudio() {
                 ▶ Open Video
               </a>
             )}
+          </div>
+        </div>
+      )}
+
+      {sceneStatuses && (
+        <div style={card}>
+          <h2>🎞 Scene Render Status</h2>
+          <p style={muted}>Per-scene progress for the last commercial render.</p>
+          <div style={sceneStatusGrid}>
+            {sceneStatuses.map((s, i) => (
+              <div key={i} style={{ ...sceneStatusCard, borderColor: statusColor(s.status) }}>
+                <div style={sceneStatusNum}>Scene {s.sceneNumber}</div>
+                <div style={{ ...sceneStatusBadge, background: statusColor(s.status) }}>{s.status}</div>
+                <p style={sceneStatusText}>{(s.text || "").slice(0, 80)}</p>
+                {s.error && <p style={sceneStatusError}>⚠️ {s.error}</p>}
+                {s.videoUrl && (
+                  <a href={s.videoUrl} target="_blank" rel="noreferrer" style={smallLink}>▶ Clip</a>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -1060,4 +1139,67 @@ const modeMuted = {
   fontSize: 12,
   margin: "4px 0 16px",
   lineHeight: 1.4,
+};
+
+const cinemaBtn = {
+  background: "linear-gradient(135deg, #7c3aed, #4f46e5)",
+  color: "white",
+  border: "none",
+  borderRadius: 14,
+  padding: "14px 18px",
+  cursor: "pointer",
+  fontWeight: 900,
+  fontSize: 15,
+};
+
+function statusColor(status: string) {
+  if (status === "completed") return "#22c55e";
+  if (status === "stitching" || status === "downloading") return "#f97316";
+  if (status === "generating-motion" || status === "image-ready") return "#a855f7";
+  if (status === "generating-image") return "#3b82f6";
+  if (status.includes("fail") || status.includes("error") || status === "poll-failed") return "#ef4444";
+  return "#64748b";
+}
+
+const sceneStatusGrid = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+  gap: 12,
+  marginTop: 14,
+};
+
+const sceneStatusCard = {
+  padding: 14,
+  borderRadius: 14,
+  border: "1px solid",
+  background: "rgba(2,6,23,0.6)",
+};
+
+const sceneStatusNum = {
+  fontSize: 11,
+  color: "#94a3b8",
+  marginBottom: 4,
+};
+
+const sceneStatusBadge = {
+  display: "inline-block",
+  padding: "2px 10px",
+  borderRadius: 999,
+  fontSize: 11,
+  fontWeight: 700,
+  color: "white",
+  marginBottom: 8,
+};
+
+const sceneStatusText = {
+  fontSize: 12,
+  color: "#e2e8f0",
+  margin: "4px 0 0",
+  lineHeight: 1.4,
+};
+
+const sceneStatusError = {
+  fontSize: 11,
+  color: "#f87171",
+  marginTop: 4,
 };
