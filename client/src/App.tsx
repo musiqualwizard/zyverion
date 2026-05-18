@@ -64,7 +64,7 @@ export default function App() {
       <aside style={styles.sidebar}>
         <div>
           <h1 style={styles.logo}>
-            ⚡ V-Stack
+            ⚡ Zyverion
           </h1>
 
           <p style={styles.version}>

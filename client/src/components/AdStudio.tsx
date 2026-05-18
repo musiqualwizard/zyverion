@@ -2,24 +2,26 @@ import { useState } from "react";
 
 const API = "http://localhost:5000";
 
-const zynkroIdeas = [
+const quickIdeas = [
   "Zynkro dating app for single parents who are tired of wasting time on people who do not understand parenting",
-  "Zynkro helps single moms and single dads meet serious people who respect family, schedules, and real life",
-  "Zynkro is a premium dating app built for single parents, with real profiles, better matches, messaging, video calls, and safety-first features",
-  "Zynkro is for single parents who want love without games, drama, or people who do not understand kids come first",
+  "Nova Bites restaurant serving authentic street food with bold flavors locals are obsessed with",
+  "FlexForge fitness coaching app that helps busy professionals get in shape with 20-minute daily workouts",
+  "LuxSkin beauty brand with a gua sha serum that gives real glowing results in 14 days",
+  "HomeShine cleaning service that makes your home spotless so you never have to stress about it again",
+  "BeatDrop music artist dropping a new hip hop EP with raw energy and authentic street storytelling",
 ];
 
 const campaignAngles = [
   { id: "", label: "🎲 Random Best Angle" },
   { id: "viral", label: "🔥 Viral Hook" },
   { id: "pain", label: "😤 Pain Point" },
-  { id: "luxury", label: "💎 Premium Brand" },
+  { id: "emotional", label: "❤️ Emotional Story" },
   { id: "funny", label: "😂 Funny Social" },
-  { id: "direct", label: "🎯 Direct Sales" },
+  { id: "premium", label: "💎 Premium Brand" },
 ];
 
 export default function AdStudio() {
-  const [idea, setIdea] = useState(zynkroIdeas[0]);
+  const [idea, setIdea] = useState(quickIdeas[0]);
   const [optionId, setOptionId] = useState("");
   const [loading, setLoading] = useState(false);
   const [activeStep, setActiveStep] = useState("");
@@ -30,6 +32,7 @@ export default function AdStudio() {
   const [renderedVideo, setRenderedVideo] = useState(null);
   const [fullPackage, setFullPackage] = useState(null);
   const [referenceImage, setReferenceImage] = useState(null);
+  const [imageMode, setImageMode] = useState("mixed");
   const [error, setError] = useState("");
 
   function resetOutputs() {
@@ -107,10 +110,10 @@ export default function AdStudio() {
 
   async function generateAd() {
     try {
-      if (!idea.trim()) throw new Error("Type a Zynkro ad idea first.");
+      if (!idea.trim()) throw new Error("Type an ad idea first.");
 
       setLoading(true);
-      setActiveStep("Generating Zynkro ad campaign...");
+      setActiveStep("Generating ad campaign...");
       setError("");
       resetOutputs();
 
@@ -166,6 +169,7 @@ export default function AdStudio() {
           uploadedReference: referenceImage,
         },
         referenceImageUrl: referenceImage?.referenceImageUrl || adData.referenceImageUrl || "",
+        imageMode,
       });
       setProImages(data);
     } catch (err) {
@@ -223,10 +227,10 @@ export default function AdStudio() {
 
   async function generateFullPackage() {
     try {
-      if (!idea.trim()) throw new Error("Type a Zynkro ad idea first.");
+      if (!idea.trim()) throw new Error("Type an ad idea first.");
 
       setLoading(true);
-      setActiveStep("Creating full Zynkro ad package...");
+      setActiveStep("Creating full ad package...");
       setError("");
       resetOutputs();
 
@@ -234,6 +238,7 @@ export default function AdStudio() {
         idea,
         optionId: optionId || undefined,
         referenceImageUrl: referenceImage?.referenceImageUrl || "",
+        imageMode,
       });
 
       setFullPackage(data);
@@ -254,17 +259,17 @@ export default function AdStudio() {
   }
 
   const scriptText = adData?.script?.join("\n") || "";
-  const selectedTitle = adData?.selectedOption?.title || "Zynkro Ad";
+  const selectedTitle = adData?.selectedOption?.title || "Ad Campaign";
   const selectedAngle = adData?.selectedOption?.angle || "Campaign angle";
 
   return (
     <div style={page}>
       <div style={hero}>
         <div>
-          <p style={eyebrow}>DIGISCOPE • V-STACK MARKETING ENGINE</p>
-          <h1 style={title}>🎬 Zynkro AdStudio</h1>
+          <p style={eyebrow}>DIGISCOPE • ZYVERION MARKETING ENGINE</p>
+          <h1 style={title}>🎬 Zyverion Ad Studio</h1>
           <p style={subtitle}>
-            Create Zynkro ads for TikTok, YouTube Shorts, Facebook, Instagram Reels, and launch marketing.
+            Create ads for any business — dating apps, restaurants, fitness, beauty, music, local shops, and more.
           </p>
         </div>
 
@@ -277,16 +282,16 @@ export default function AdStudio() {
       <div style={card}>
         <div style={sectionHeader}>
           <div>
-            <h2>Create Zynkro Campaign</h2>
-            <p style={muted}>Pick a starter, choose an angle, then generate your ad.</p>
+            <h2>Create Ad Campaign</h2>
+            <p style={muted}>Pick a starter or type your own idea, choose an angle, then generate your ad.</p>
           </div>
           <button style={ghostBtn} onClick={() => setIdea("")}>Clear</button>
         </div>
 
         <div style={quickGrid}>
-          {zynkroIdeas.map((item, index) => (
+          {quickIdeas.map((item, index) => (
             <button key={index} style={quickBtn} onClick={() => setIdea(item)}>
-              Zynkro Idea {index + 1}
+              {item.split(" ").slice(0, 2).join(" ")}
             </button>
           ))}
         </div>
@@ -296,7 +301,7 @@ export default function AdStudio() {
         <div style={uploadPanel}>
           <div>
             <h3 style={{ marginTop: 0 }}>📤 Reference Image</h3>
-            <p style={muted}>Upload a Zynkro logo, app screenshot, profile mockup, or brand image so the ad has something visual to work from.</p>
+            <p style={muted}>Upload a logo, product photo, brand mockup, or reference image so the ad has something visual to work from.</p>
             <input
               type="file"
               accept="image/*"
@@ -329,13 +334,34 @@ export default function AdStudio() {
         <textarea
           value={idea}
           onChange={(e) => setIdea(e.target.value)}
-          placeholder="Example: Zynkro helps single parents find serious love without wasting time..."
+          placeholder="Example: BrandName is a [type of business] that [what it does and who it helps]..."
           style={textarea}
         />
 
+        <label style={label}>Image Mode</label>
+        <div style={modePicker}>
+          {(["reference", "mixed", "random"] as const).map((m) => (
+            <button
+              key={m}
+              style={m === imageMode ? modeActive : modeBtn}
+              onClick={() => setImageMode(m)}
+              disabled={loading}
+            >
+              {m === "reference" ? "📸 Reference" : m === "mixed" ? "🔀 Mixed" : "🎲 Random"}
+            </button>
+          ))}
+        </div>
+        <p style={modeMuted}>
+          {imageMode === "reference"
+            ? "Uses your uploaded brand images for every scene."
+            : imageMode === "random"
+            ? "Generates fresh OpenAI images per scene. Falls back to uploads if no key."
+            : "Alternates: brand upload for even scenes, fresh OpenAI lifestyle for odd scenes."}
+        </p>
+
         <div style={buttonRow}>
           <button style={btn} onClick={generateAd} disabled={loading}>
-            ⚡ Generate Zynkro Ad
+            ⚡ Generate Ad
           </button>
 
           <button style={goldOutlineBtn} onClick={generateFullPackage} disabled={loading}>
@@ -1001,4 +1027,37 @@ const videoStyle = {
   borderRadius: 20,
   marginTop: 20,
   background: "#000",
+};
+
+const modePicker = {
+  display: "flex",
+  gap: 10,
+  marginTop: 6,
+  marginBottom: 6,
+};
+
+const modeBtn = {
+  flex: 1,
+  padding: "11px 10px",
+  borderRadius: 12,
+  border: "1px solid rgba(255,255,255,0.1)",
+  background: "#020617",
+  color: "#94a3b8",
+  fontWeight: 800,
+  cursor: "pointer",
+  fontSize: 13,
+};
+
+const modeActive = {
+  ...modeBtn,
+  background: "rgba(250,204,21,0.12)",
+  border: "1px solid rgba(250,204,21,0.55)",
+  color: "#facc15",
+};
+
+const modeMuted = {
+  color: "#64748b",
+  fontSize: 12,
+  margin: "4px 0 16px",
+  lineHeight: 1.4,
 };

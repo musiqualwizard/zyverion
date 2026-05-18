@@ -52,7 +52,7 @@ export default function Analytics() {
     <div style={styles.wrap}>
       <h1 style={styles.title}>📊 Analytics</h1>
       <p style={styles.subtitle}>
-        Track V-Stack usage across projects, AI runs, builds, ads, automations, images, and API calls.
+        Track Zyverion AI usage across projects, AI runs, builds, ads, automations, images, and API calls.
       </p>
 
       <button onClick={loadAnalytics} style={styles.refreshBtn}>

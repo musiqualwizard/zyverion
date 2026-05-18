@@ -1,7 +1,7 @@
 {
-  "appName": "V-Stack LLM",
+  "appName": "Zyverion",
   "company": "Digiscope",
-  "product": "V-Stack LLM",
+  "product": "Zyverion AI",
   "assistant": "Nova",
   "backend": "localhost:5000",
   "version": "7.0",

@@ -3,7 +3,7 @@ export default function CommandCenter({ setPage }) {
     <div>
       <h1>🚀 Command Center</h1>
       <p style={{ color: "#94a3b8" }}>
-        Private V-Stack LLM control room for ads, automation, analytics, and content creation.
+        Private Zyverion AI control room for ads, automation, analytics, and content creation.
       </p>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 18 }}>

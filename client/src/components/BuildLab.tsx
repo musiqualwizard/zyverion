@@ -57,7 +57,7 @@ export default function BuildLab() {
 
       <div style={styles.box}>
         <textarea
-          placeholder="Example: Build me a social media ad generator for V-Stack..."
+          placeholder="Example: Build me a social media ad generator for Zyverion..."
           value={idea}
           onChange={(e) => setIdea(e.target.value)}
           style={styles.textarea}

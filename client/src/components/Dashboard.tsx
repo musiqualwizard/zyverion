@@ -3,7 +3,7 @@ import React from "react";
 export default function Dashboard() {
   return (
     <div style={styles.wrap}>
-      <h1 style={styles.title}>⚡ V-Stack Command Center</h1>
+      <h1 style={styles.title}>⚡ Zyverion Command Center</h1>
       <p style={styles.subtitle}>
         Digiscope AI system for ads, anime, automation, apps, and content.
       </p>

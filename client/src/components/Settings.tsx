@@ -36,7 +36,7 @@ export default function Settings() {
   const [settings, setSettings] =
     useState<SettingsData>({
       company: "Digiscope",
-      product: "V-Stack LLM",
+      product: "Zyverion AI",
       assistant: "Nova",
       backend: "localhost:5000",
       version: "2.0",
@@ -93,7 +93,7 @@ export default function Settings() {
 
         product:
           s.product ||
-          "V-Stack LLM",
+          "Zyverion AI",
 
         assistant:
           s.assistant ||
@@ -212,7 +212,7 @@ export default function Settings() {
   return (
     <div style={styles.page}>
       <h1 style={styles.title}>
-        ⚙️ V-Stack Settings
+        ⚙️ Zyverion Settings
       </h1>
 
       <p style={styles.subtitle}>

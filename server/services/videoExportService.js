@@ -6,7 +6,7 @@ function createVideoPlan(adData) {
 
   const videoPlan = {
     exportId,
-    title: adData.idea || "V-Stack Ad",
+    title: adData.idea || "Zyverion Ad",
     format: "vertical",
     size: "1080x1920",
     duration: "30-60 seconds",

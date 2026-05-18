@@ -75,7 +75,7 @@ function makeSlide(imagePath, outPath, caption) {
       "crop=1080:1920",
       "drawbox=x=45:y=1325:w=990:h=430:color=black@0.62:t=fill",
       `drawtext=text='${captionText}':fontcolor=white:fontsize=52:line_spacing=14:x=(w-text_w)/2:y=1410:box=1:boxcolor=black@0.18:boxborderw=22`,
-      "drawtext=text='V-Stack by Digiscope':fontcolor=white@0.55:fontsize=28:x=60:y=70",
+      "drawtext=text='Zyverion by Digiscope':fontcolor=white@0.55:fontsize=28:x=60:y=70",
     ].join(",");
 
     ffmpeg(imagePath)

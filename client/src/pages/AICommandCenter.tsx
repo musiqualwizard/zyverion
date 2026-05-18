@@ -74,7 +74,7 @@ export default function AICommandCenter({ setPage }: Props) {
     },
     {
       title: "Settings",
-      desc: "Control V-Stack branding, Nova Brain status, backend info, and system setup.",
+      desc: "Control Zyverion branding, Nova Brain status, backend info, and system setup.",
       icon: "⚙️",
       page: "settings" as PageKey,
       glow: "#94a3b8",
@@ -85,7 +85,7 @@ export default function AICommandCenter({ setPage }: Props) {
     <div style={styles.wrap}>
       <section style={styles.hero}>
         <div>
-          <p style={styles.kicker}>V-Stack Master Build</p>
+          <p style={styles.kicker}>Zyverion Master Build</p>
           <h1 style={styles.heroTitle}>Welcome back, Wizard.</h1>
           <p style={styles.heroText}>
             This is the Digiscope command system for building apps, ads,

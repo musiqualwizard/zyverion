@@ -5,7 +5,7 @@ const API = "http://localhost:5000";
 
 export default function Settings() {
   const [settings, setSettings] = useState({
-    appName: "V-Stack LLM",
+    appName: "Zyverion",
     company: "Digiscope",
 
     n8nWebhookUrl: "",

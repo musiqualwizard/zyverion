@@ -4,7 +4,7 @@ export default function Help() {
       <h1>📘 Help / User Manual</h1>
 
       <div style={{ background: "#0f172a", padding: 20, borderRadius: 18, border: "1px solid #1e293b" }}>
-        <h2>How to use V-Stack Ad Studio</h2>
+        <h2>How to use Zyverion Ad Studio</h2>
         <p>1. Go to Ad Studio.</p>
         <p>2. Enter your product, app, or business idea.</p>
         <p>3. Click Generate Free Ad.</p>

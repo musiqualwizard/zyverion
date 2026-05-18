@@ -1,5 +1,5 @@
 // ================================
-// V-STACK NOVA SERVER — FULL WORKING SERVER
+// ZYVERION NOVA SERVER — FULL WORKING SERVER
 // Zynkro AdStudio + Settings + OpenAI + Kling + n8n + Analytics
 // Pro Images + SAFE REAL MP4 Download Renderer
 // ================================
@@ -29,13 +29,15 @@ app.use(express.urlencoded({ extended: true, limit: "100mb" }));
 
 const DATA_DIR = path.join(__dirname, "data");
 const EXPORT_DIR = path.join(__dirname, "exports");
+const UPLOADS_DIR = path.join(__dirname, "uploads");
 const SETTINGS_PATH = path.join(DATA_DIR, "settings.json");
+const ANIME_PROJECTS_PATH = path.join(DATA_DIR, "anime-projects.json");
 
 function defaultSettings() {
   return {
-    appName: "V-Stack LLM",
+    appName: "Zyverion",
     company: "Digiscope",
-    product: "V-Stack LLM",
+    product: "Zyverion AI",
     assistant: "Nova",
     backend: "localhost:5000",
     version: "8.1-zynkro-safe-render",
@@ -68,6 +70,7 @@ function defaultSettings() {
 function ensureFolders() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(EXPORT_DIR)) fs.mkdirSync(EXPORT_DIR, { recursive: true });
+  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
   if (!fs.existsSync(SETTINGS_PATH)) {
     fs.writeFileSync(SETTINGS_PATH, JSON.stringify(defaultSettings(), null, 2));
   }
@@ -88,8 +91,22 @@ function saveSettings(settings) {
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify({ ...defaultSettings(), ...settings }, null, 2));
 }
 
+function loadAnimeProjects() {
+  ensureFolders();
+  try {
+    if (!fs.existsSync(ANIME_PROJECTS_PATH)) return [];
+    return JSON.parse(fs.readFileSync(ANIME_PROJECTS_PATH, "utf8")) || [];
+  } catch { return []; }
+}
+
+function saveAnimeProjects(projects) {
+  ensureFolders();
+  fs.writeFileSync(ANIME_PROJECTS_PATH, JSON.stringify(projects, null, 2));
+}
+
 ensureFolders();
 app.use("/exports", express.static(EXPORT_DIR));
+app.use("/uploads", express.static(UPLOADS_DIR));
 
 // ================================
 // ANALYTICS
@@ -174,6 +191,22 @@ function ffmpegEscape(text) {
     .replace(/%/g, "\\%");
 }
 
+function resolveLocalImagePath(url) {
+  if (!url || typeof url !== "string") return null;
+  const uploadsPrefix = `http://localhost:${PORT}/uploads/`;
+  const exportsPrefix = `http://localhost:${PORT}/exports/`;
+  if (url.startsWith(uploadsPrefix)) {
+    const p = path.join(UPLOADS_DIR, url.slice(uploadsPrefix.length));
+    return fs.existsSync(p) ? p : null;
+  }
+  if (url.startsWith(exportsPrefix)) {
+    const p = path.join(EXPORT_DIR, url.slice(exportsPrefix.length));
+    return fs.existsSync(p) ? p : null;
+  }
+  if (path.isAbsolute(url) && fs.existsSync(url)) return url;
+  return null;
+}
+
 function findFontFile() {
   const possibleFonts = [
     "C:\\Windows\\Fonts\\arial.ttf",
@@ -194,85 +227,302 @@ function buildScenes(script) {
   }));
 }
 
-function buildZynkroAdOptions(idea) {
+// ── Universal brand detection ────────────────────────────────────
+function detectBrand(idea) {
+  const text = idea.toLowerCase();
+  const brandMatch = idea.match(/^([A-Z][a-zA-Z0-9]*(?:\s+[A-Z][a-zA-Z0-9]*)*)/);
+  const brandName = brandMatch ? brandMatch[1].trim() : "Your Brand";
+  const slug = brandName.replace(/\s+/g, "");
+
+  let industry = "business";
+  let audience = "people ready for something better";
+  let promise = "a better way to get results";
+  let tone = "confident and relatable";
+  let visualWorld = "modern lifestyle, clean aesthetics, authentic people, natural light";
+  let CTA = `Try ${brandName} today.`;
+  let hashtags = [`#${slug}`, "#Marketing", "#Trending", "#MustHave"];
+
+  if (/dating|match|single|love|relationship|romance/i.test(text)) {
+    industry = "dating app"; audience = "single adults ready for real connection";
+    promise = "find real love without the games"; tone = "hopeful, warm, trustworthy";
+    visualWorld = "warm home lighting, phone screens glowing, authentic smiles, modern apartments";
+    CTA = `Download ${brandName} today.`;
+    hashtags = [`#${slug}`, "#Dating", "#FindLove", "#SingleLife", "#RealConnection"];
+  } else if (/restaurant|food|eat|dining|cafe|coffee|pizza|burger|cuisine|chef|menu/i.test(text)) {
+    industry = "restaurant"; audience = "food lovers and local diners";
+    promise = "unforgettable flavor every visit"; tone = "warm, inviting, mouth-watering";
+    visualWorld = "close-up food shots, warm restaurant lighting, happy people eating, kitchen energy";
+    CTA = `Visit ${brandName} and taste the difference.`;
+    hashtags = [`#${slug}`, "#Foodie", "#EatLocal", "#GoodFood", "#Restaurant"];
+  } else if (/cloth|fashion|wear|style|outfit|shirt|dress|shoe|sneaker|apparel/i.test(text)) {
+    industry = "fashion"; audience = "style-conscious shoppers";
+    promise = "look and feel your best every day"; tone = "bold, aspirational, modern";
+    visualWorld = "editorial fashion photography, diverse models, lifestyle street shots, clean studio";
+    CTA = `Shop ${brandName} and express your style.`;
+    hashtags = [`#${slug}`, "#Fashion", "#Style", "#OOTD", "#NewArrival"];
+  } else if (/clean|maid|housekeep|janitor|sweep|scrub|laundry|spotless/i.test(text)) {
+    industry = "cleaning service"; audience = "homeowners and busy families";
+    promise = "a spotless home without the stress"; tone = "reliable, fresh, satisfying";
+    visualWorld = "bright clean interiors, before/after contrasts, smiling homeowners, sparkling surfaces";
+    CTA = `Book ${brandName} and enjoy a cleaner home.`;
+    hashtags = [`#${slug}`, "#CleanHome", "#HouseClean", "#HomeService", "#Spotless"];
+  } else if (/mechanic|car|auto|repair|vehicle|engine|oil|tire|garage/i.test(text)) {
+    industry = "auto repair"; audience = "car owners who value reliability";
+    promise = "your car fixed right the first time"; tone = "trustworthy, skilled, no-nonsense";
+    visualWorld = "garage setting, car close-ups, skilled technicians at work, confident mechanics";
+    CTA = `Bring your car to ${brandName} today.`;
+    hashtags = [`#${slug}`, "#AutoRepair", "#CarCare", "#Mechanic", "#TrustUs"];
+  } else if (/real estate|home|house|property|apartment|realty|mortgage|listing/i.test(text)) {
+    industry = "real estate"; audience = "home buyers and property seekers";
+    promise = "find your perfect home without the stress"; tone = "professional, aspirational, trustworthy";
+    visualWorld = "beautiful homes, aerial shots, happy families, modern interiors, keys handed over";
+    CTA = `Find your dream home with ${brandName}.`;
+    hashtags = [`#${slug}`, "#RealEstate", "#HomeForSale", "#DreamHome", "#Property"];
+  } else if (/music|artist|album|song|track|rapper|singer|band|beats|record|mixtape/i.test(text)) {
+    industry = "music"; audience = "fans and playlist followers";
+    promise = "music that hits different every time"; tone = "hype, authentic, raw energy";
+    visualWorld = "concert lighting, studio sessions, street style, performance energy, headphone close-ups";
+    CTA = `Stream ${brandName} now.`;
+    hashtags = [`#${slug}`, "#NewMusic", "#NowPlaying", "#MusicVideo", "#HipHop"];
+  } else if (/beauty|skincare|makeup|glow|skin|hair|cosmetic|serum|lotion|gua sha/i.test(text)) {
+    industry = "beauty"; audience = "beauty enthusiasts and skincare lovers";
+    promise = "results you can actually see and feel"; tone = "luxurious, empowering, results-focused";
+    visualWorld = "glowing skin close-ups, mirror selfies, pastel studio light, before/after transformation";
+    CTA = `Get your glow with ${brandName}.`;
+    hashtags = [`#${slug}`, "#Skincare", "#GlowUp", "#BeautyTips", "#SelfCare"];
+  } else if (/app|software|platform|saas|tech|digital|download|subscribe|tool/i.test(text)) {
+    industry = "app / software"; audience = "tech-savvy users and early adopters";
+    promise = "the tool that makes everything easier"; tone = "modern, smart, problem-solving";
+    visualWorld = "phone UI close-ups, clean desk setups, notification animations, productive lifestyle";
+    CTA = `Download ${brandName} and upgrade your workflow.`;
+    hashtags = [`#${slug}`, "#App", "#Tech", "#ProductLaunch", "#Innovation"];
+  } else if (/fitness|gym|coach|workout|training|weight|muscle|nutrition|diet|transform/i.test(text)) {
+    industry = "fitness"; audience = "people ready to transform their body and mindset";
+    promise = "the results you have been putting off start today"; tone = "motivational, intense, empowering";
+    visualWorld = "gym equipment, transformation shots, outdoor training, sweat and grit close-ups";
+    CTA = `Start your transformation with ${brandName}.`;
+    hashtags = [`#${slug}`, "#Fitness", "#GymLife", "#Workout", "#BodyTransformation"];
+  } else if (/event|concert|party|festival|show|ticket|venue|gala|conference|popup/i.test(text)) {
+    industry = "events"; audience = "experience-seekers and night-out lovers";
+    promise = "an unforgettable night you will talk about forever"; tone = "exciting, energetic, exclusive";
+    visualWorld = "venue lighting, crowd energy, stage setup, VIP moments, countdown reveals";
+    CTA = `Get your tickets for ${brandName} now.`;
+    hashtags = [`#${slug}`, "#Event", "#LiveEvent", "#NightOut", "#FOMO"];
+  } else if (/course|ebook|online|learn|teach|program|masterclass|blueprint/i.test(text)) {
+    industry = "digital product"; audience = "entrepreneurs and learners ready to level up";
+    promise = "knowledge that changes your income and mindset"; tone = "authoritative, inspiring, results-driven";
+    visualWorld = "laptop lifestyle, student success shots, digital mockups, testimonial energy";
+    CTA = `Get ${brandName} and start winning.`;
+    hashtags = [`#${slug}`, "#OnlineCourse", "#DigitalProduct", "#Entrepreneur", "#LevelUp"];
+  } else if (/local|shop|store|service|near me|city|neighborhood|small business/i.test(text)) {
+    industry = "local business"; audience = "local customers looking for quality nearby";
+    promise = "better service than you will find anywhere else in the area"; tone = "friendly, community-focused, proud";
+    visualWorld = "storefront shots, happy local customers, staff at work, community feel";
+    CTA = `Visit ${brandName} today — your neighborhood needs this.`;
+    hashtags = [`#${slug}`, "#LocalBusiness", "#ShopLocal", "#SupportSmall", "#Community"];
+  }
+
+  return { brandName, industry, audience, promise, tone, visualWorld, CTA, hashtags };
+}
+
+function buildAdOptions(idea, brand) {
+  const { brandName, industry, audience, promise, visualWorld, CTA } = brand;
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   return [
     {
       id: "viral",
-      title: "🔥 Zynkro Viral Hook — Fast TikTok/Reels launch ad",
-      angle: "Fast scroll-stopping launch ad",
+      title: `🔥 ${brandName} Viral Hook — Fast scroll-stopping launch`,
+      angle: "Viral scroll-stopping ad",
       script: [
-        "Dating as a single parent is not the same as regular dating.",
-        "You need someone who understands your time, your kids, and your peace.",
-        "Zynkro helps single parents meet people who actually get real life.",
-        "Real profiles, better matches, messaging, and video calls in one place.",
-        "Zynkro — real connection for single parents. Download and start today."
+        `This is not just another ${industry} option.`,
+        `${cap(promise)}.`,
+        `${brandName} was built for ${audience}.`,
+        `Real results. No fluff. No wasted time.`,
+        `${CTA}`
       ]
     },
     {
       id: "pain",
-      title: "😤 Zynkro Pain Point — Tired of unserious dating",
+      title: `😤 ${brandName} Pain Point — Stop settling for less`,
       angle: "Emotional pain point ad",
       script: [
-        "Tired of dating apps where nobody understands your life as a parent?",
-        "You should not have to explain your schedule, your priorities, or your peace.",
-        "Zynkro was built for single parents who want real connection, not games.",
-        "Meet better matches, chat safely, and use video calls before wasting time.",
-        "Try Zynkro today — dating that finally understands single parents."
+        `Tired of ${industry} options that never deliver?`,
+        `You deserve more than what you have been putting up with.`,
+        `${brandName} gives ${audience} exactly what they need.`,
+        `No more guessing. No more wasted money.`,
+        `${CTA}`
       ]
     },
     {
-      id: "premium",
-      title: "💎 Zynkro Premium — Luxury brand ad",
-      angle: "Premium, modern, trustworthy",
+      id: "emotional",
+      title: `❤️ ${brandName} Emotional — Real stories, real impact`,
+      angle: "Emotional storytelling ad",
       script: [
-        "Single parents deserve a dating app that feels safe, modern, and real.",
-        "Zynkro brings premium profiles, smarter matching, and better conversations together.",
-        "Built for people balancing love, family, time, and real responsibility.",
-        "Message, connect, and video call with confidence before meeting in person.",
-        "Zynkro — a better way for single parents to find something real."
-      ]
-    },
-    {
-      id: "safety",
-      title: "🛡️ Zynkro Safety First — Trust-focused ad",
-      angle: "Safety, control, confidence",
-      script: [
-        "When you are a parent, safety matters more than anything.",
-        "Zynkro gives single parents a better way to connect with confidence.",
-        "Real profiles, messaging, and video calls help you know who you are talking to.",
-        "Less guessing. More control. Better conversations before you meet.",
-        "Join Zynkro — dating for single parents with safety first."
+        `Everyone deserves ${promise}.`,
+        `For ${audience}, that moment finally exists.`,
+        `${brandName} makes it real — not just a promise.`,
+        `Authentic. Proven. Built for people like you.`,
+        `${CTA}`
       ]
     },
     {
       id: "funny",
-      title: "😂 Zynkro Funny — Relatable parent dating ad",
+      title: `😂 ${brandName} Funny — Relatable and shareable`,
       angle: "Funny but still marketable",
       script: [
-        "Dating with kids is a whole different sport.",
-        "One minute you are flirting, the next minute somebody needs fruit snacks.",
-        "Zynkro gets it — because single parents need dating that fits real life.",
-        "Find people who understand schedules, kids, peace, and grown-up intentions.",
-        "Zynkro — because your love life deserves more than random chaos."
+        `You have tried everything. Nothing worked. Sound familiar?`,
+        `${brandName} gets it — because we have been there too.`,
+        `Built for ${audience} who are done with the nonsense.`,
+        `Finally, something that actually does what it says.`,
+        `${CTA}`
+      ]
+    },
+    {
+      id: "premium",
+      title: `💎 ${brandName} Premium — Luxury brand feel`,
+      angle: "Premium aspirational ad",
+      script: [
+        `${brandName} — built for people who expect more.`,
+        `Premium quality. Real results. Zero compromises.`,
+        `Designed for ${audience} who value what they invest in.`,
+        `The standard has been raised.`,
+        `${CTA}`
       ]
     }
   ];
 }
 
-function buildZynkroImagePrompt(sceneText, index) {
-  const sceneStyles = [
-    "a stylish single mother sitting on a couch at night holding her phone, soft city lights through the window",
-    "a responsible single father checking a dating app while making dinner in a modern apartment kitchen",
-    "a premium dating app match notification glowing on a phone screen, luxury black and gold UI vibes",
-    "two single parents smiling during a safe video call on their phones, warm authentic lighting",
-    "modern app logo style end card with diverse single parents smiling, premium social media advertisement"
-  ];
-
-  return `Vertical 9:16 cinematic marketing image for Zynkro, a premium dating app for single parents. Scene ${index + 1}: ${sceneStyles[index % sceneStyles.length]}. Caption concept: ${sceneText}. Modern luxury dating app commercial, realistic people, emotional warmth, safe trustworthy feeling, premium black gold and deep blue color palette, shallow depth of field, professional lighting, TikTok Reels YouTube Shorts ad, no text on image.`;
+function buildImagePrompt(sceneText, index, brand) {
+  const { brandName, industry, visualWorld } = brand || { brandName: "Brand", industry: "business", visualWorld: "modern lifestyle, clean aesthetics, authentic people" };
+  return `Vertical 9:16 cinematic marketing image for ${brandName}, a ${industry} brand. Scene ${index + 1}: ${visualWorld}. Context: ${sceneText}. Professional commercial photography, authentic emotion, premium production quality, no text on image, TikTok Reels YouTube Shorts ad format.`;
 }
 
-function buildZynkroVideoPrompt(sceneText, index) {
-  return `Create a vertical 9:16 cinematic video clip for a Zynkro dating app ad. Scene ${index + 1}: ${sceneText}. Smooth camera push-in, emotional realistic acting, phone screen glow, premium modern dating app vibe, warm lighting, clean transitions, subtle motion, social media commercial quality, TikTok/Reels/Shorts ready.`;
+function buildVideoPrompt(sceneText, index, brand) {
+  const { brandName, industry, visualWorld } = brand || { brandName: "Brand", industry: "business", visualWorld: "modern lifestyle, clean aesthetics" };
+  return `Create a vertical 9:16 cinematic video clip for ${brandName}, a ${industry} brand. Scene ${index + 1}: ${sceneText}. Visual world: ${visualWorld}. Smooth cinematic camera motion, authentic emotion, premium social media commercial quality, TikTok/Reels/Shorts ready.`;
+}
+
+// ── Random image variation tables ────────────────────────────────
+const VISUAL_DIRECTIONS = [
+  "single parent after bedtime, exhausted but hopeful, soft glow of phone screen in dark room",
+  "city night dating app ad, single parent checking phone at home after kids are asleep, warm lamp light",
+  "coffee shop first date vibe, two adults laughing over drinks, natural morning light",
+  "premium phone UI close-up, dating app match notification with gold sparkle effect",
+  "happy single parent smiling at phone, genuine emotion, sunlit kitchen morning",
+  "safe mature dating conversation, two adults on a video call, warmth and trust",
+  "modern app launch hero shot, hand holding phone with dating app UI, luxury black and gold palette",
+  "romantic evening, single mom dressed up for a first date, confident smile, city backdrop at night",
+  "single father helping kids with homework, then quietly checking dating app — authentic real-life moment",
+  "premium social ad end card, diverse happy single parents, clean modern lifestyle aesthetic",
+];
+
+const CAMERA_STYLES = [
+  "shallow depth of field, bokeh background, close-up portrait",
+  "wide cinematic shot, golden hour lighting, editorial feel",
+  "mid-shot, natural indoor window light, warm tones",
+  "overhead lifestyle flat lay, phone centered, clean minimal",
+  "dramatic low-key lighting, phone screen glow as key light",
+];
+
+const EMOTIONAL_TONES = [
+  "hopeful and optimistic",
+  "confident and empowered",
+  "vulnerable and authentic",
+  "joyful and relieved",
+  "calm and trusting",
+];
+
+// ── Anime random prompt tables ────────────────────────────────────
+const ANIME_GENRES   = ["shonen", "shojo", "isekai", "mecha", "cyberpunk", "dark fantasy", "psychological thriller", "sports"];
+const ANIME_MOODS    = ["epic", "melancholic", "hype", "mysterious", "intense", "hopeful", "dark", "bittersweet"];
+const ANIME_FIGHT_TYPES = ["hand-to-hand", "elemental", "sword duel", "energy blast exchange", "tag team", "tournament arc", "street brawl", "final boss battle"];
+const ANIME_POWER_TYPES = ["lightning", "fire", "shadow", "water", "time manipulation", "gravity", "void energy", "white light", "blood magic", "wind"];
+const ANIME_LOCATIONS   = ["school rooftop", "crumbling city", "tournament arena", "ancient temple", "neon cyberpunk alley", "mountain summit", "flooded ruins", "space station"];
+const ANIME_VILLAIN_TYPES = ["betrayed former ally", "ancient sealed god", "corrupt organization leader", "future version of the hero", "demon king", "AI overlord", "fallen mentor"];
+const ANIME_EMOTIONAL_HOOKS = ["protecting a loved one at all costs", "proving everyone who doubted them wrong", "avenging a fallen mentor", "accepting a dark power to survive", "breaking a generational curse", "defying destiny", "a final goodbye before the sacrifice", "becoming a monster to save others"];
+
+function buildRandomImagePrompt(sceneText, index, seed, brand) {
+  const dir = VISUAL_DIRECTIONS[(index + seed)    % VISUAL_DIRECTIONS.length];
+  const cam = CAMERA_STYLES[   (index * 3 + seed) % CAMERA_STYLES.length];
+  const emo = EMOTIONAL_TONES[ (index + seed * 2) % EMOTIONAL_TONES.length];
+  const brandDesc = brand ? `${brand.brandName}, a ${brand.industry} brand` : "a premium brand";
+  const worldDesc = brand?.visualWorld || "modern lifestyle, clean aesthetics, authentic people";
+  return `Vertical 9:16 cinematic marketing image for ${brandDesc}. Scene ${index + 1}: ${dir}. Visual world: ${worldDesc}. Emotional tone: ${emo}. Camera: ${cam}. Context: ${sceneText}. Realistic people, authentic emotion, no text on image, TikTok Reels YouTube Shorts ad format.`;
+}
+
+async function resolveProImages(scenes, { imageMode = "mixed", referenceImageUrl = "", settings, brand } = {}) {
+  const seed = Math.floor(Date.now() / 1000) % 97; // prime mod — varies each run
+  safeLog(`🎨 IMAGE MODE: ${imageMode}  RANDOM SEED: ${seed}`);
+
+  const uploadedFiles = fs.existsSync(UPLOADS_DIR)
+    ? fs.readdirSync(UPLOADS_DIR).filter((f) => /\.(jpg|jpeg|png|gif|webp)$/i.test(f))
+    : [];
+  const canOpenAI = settings.imageProvider === "openai" && !!settings.openaiApiKey;
+  const images = [];
+
+  for (let i = 0; i < scenes.length; i++) {
+    const text = sceneToText(scenes[i]);
+    // varied prompt for random/mixed-lifestyle scenes; brand prompt for reference scenes
+    const useVariedPrompt = imageMode === "random" || (imageMode === "mixed" && i % 2 !== 0);
+    const prompt = useVariedPrompt
+      ? buildRandomImagePrompt(text, i, seed, brand)
+      : buildImagePrompt(text, i, brand);
+
+    let imageUrl = null;
+
+    if (imageMode === "reference") {
+      // uploads → referenceImageUrl → OpenAI → placeholder
+      if (uploadedFiles.length > 0) {
+        imageUrl = `http://localhost:${PORT}/uploads/${uploadedFiles[i % uploadedFiles.length]}`;
+      } else if (referenceImageUrl) {
+        imageUrl = referenceImageUrl;
+      } else if (canOpenAI) {
+        imageUrl = await generateOpenAIImage(prompt, i);
+      }
+    } else if (imageMode === "random") {
+      // OpenAI first — uploads only as fallback, never reused by choice
+      if (canOpenAI) {
+        imageUrl = await generateOpenAIImage(prompt, i);
+      }
+      if (!imageUrl && uploadedFiles.length > 0) {
+        imageUrl = `http://localhost:${PORT}/uploads/${uploadedFiles[i % uploadedFiles.length]}`;
+      }
+    } else {
+      // mixed (default): even scenes = brand upload, odd scenes = OpenAI lifestyle
+      if (i % 2 === 0 && uploadedFiles.length > 0) {
+        imageUrl = `http://localhost:${PORT}/uploads/${uploadedFiles[i % uploadedFiles.length]}`;
+      } else if (canOpenAI) {
+        imageUrl = await generateOpenAIImage(prompt, i);
+      }
+      // if OpenAI failed on an odd scene, fall back to uploads
+      if (!imageUrl && uploadedFiles.length > 0) {
+        imageUrl = `http://localhost:${PORT}/uploads/${uploadedFiles[i % uploadedFiles.length]}`;
+      }
+    }
+
+    const isOpenAI = !!imageUrl && imageUrl.includes("/exports/");
+    const isUpload = !!imageUrl && imageUrl.includes("/uploads/");
+
+    if (isOpenAI)      safeLog(`✅ USING OPENAI IMAGE: Scene ${i + 1}`);
+    else if (isUpload) safeLog(`📁 USING UPLOAD FALLBACK: Scene ${i + 1} → ${path.basename(imageUrl)}`);
+    else               safeLog(`⚠️ USING PLACEHOLDER FALLBACK: Scene ${i + 1}`);
+
+    images.push({
+      sceneNumber: i + 1,
+      text,
+      scene: text,
+      provider: isUpload ? "uploaded-local" : isOpenAI ? "openai" : "placeholder-safe",
+      imageUrl: imageUrl || `https://placehold.co/1080x1920/020617/facc15/png?text=${encodeURIComponent((brand?.brandName || "Brand") + " Scene " + (i + 1))}`,
+      prompt,
+      imageMode,
+      seed,
+      note: isUpload  ? "Local uploaded image."
+          : isOpenAI  ? "OpenAI generated image."
+          :              "Placeholder — add images to server/uploads or set an OpenAI key.",
+    });
+  }
+
+  return images;
 }
 
 async function generateOpenAIImage(prompt, index) {
@@ -422,7 +672,34 @@ function runFfmpegSafe(args, label, timeoutMs = 60000) {
   });
 }
 
-async function renderLocalMp4({ adData, titlePrefix = "vstack-zynkro-ad" }) {
+function buildCaptionLines(rawText, maxCharsPerLine = 38) {
+  const clean = cleanCaptionText(rawText, 300);
+  const words = clean.split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (test.length > maxCharsPerLine && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.slice(0, 3);
+}
+
+function escapeFfmpegText(text) {
+  return String(text || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/:/g, "\\:")
+    .replace(/'/g, "\\'")
+    .replace(/%/g, "\\%")
+    .replace(/,/g, "\\,");
+}
+
+async function renderLocalMp4({ adData, titlePrefix = "vstack-zynkro-ad", images = [] }) {
   ensureFolders();
 
   const exportId = Date.now();
@@ -433,88 +710,188 @@ async function renderLocalMp4({ adData, titlePrefix = "vstack-zynkro-ad" }) {
   const outputPath = path.join(EXPORT_DIR, outputFile);
   const outputUrl = `http://localhost:${PORT}/exports/${outputFile}`;
 
+  const brandProfile = adData?.brandProfile;
+  const overlayBrandName = (brandProfile?.brandName || "Zyverion").toUpperCase();
+  const overlayTagline = brandProfile?.industry
+    ? `${brandProfile.industry.charAt(0).toUpperCase() + brandProfile.industry.slice(1)} brand`
+    : "Premium ad created by Zyverion";
+  const overlayCTA = escapeFfmpegText((brandProfile?.CTA || "Learn more today").slice(0, 48).toUpperCase());
+
   const rawScript = adData?.script?.length
     ? adData.script
     : adData?.scenes?.length
       ? adData.scenes.map(sceneToText)
       : [
-          "Dating as a single parent is different.",
-          "Zynkro helps you meet people who understand real life.",
-          "Message, match, and video call with confidence.",
-          "Real profiles. Better connections. Safer dating.",
-          "Download Zynkro and start today."
+          "Your brand. Your story.",
+          "Built for the people who need it most.",
+          "Real quality. Real results.",
+          "Stand out from the competition.",
+          "Start today."
         ];
 
   const script = rawScript.filter(Boolean).slice(0, 5);
-  const durationPerScene = 6;
-  const totalDuration = script.length * durationPerScene;
-  const title = cleanCaptionText(adData?.selectedOption?.title || adData?.idea || "Zynkro Ad", 70);
+  const SCENE_DUR = 6;
+  const XFADE_DUR = 0.5;
+  const FRAMES = SCENE_DUR * 30; // 180 frames per scene
+  const totalDuration = script.length * SCENE_DUR - Math.max(0, script.length - 1) * XFADE_DUR;
   const fontFile = findFontFile();
+  const fp = fontFile ? `fontfile=${fontFile.replace(/\\/g, "/")}:` : "";
 
-  safeLog("🎬 SAFE MP4 render started:", outputFile);
-  safeLog("🎞 Scenes:", script.length, "Duration:", totalDuration);
+  safeLog("🎬 CINEMATIC MP4 render started:", outputFile);
+  safeLog(`🎞 Scenes: ${script.length}  dur/scene: ${SCENE_DUR}s  xfade: ${XFADE_DUR}s  total: ${totalDuration}s`);
+  safeLog(`🔤 Font: ${fontFile || "(none — system fallback)"}`);
 
+  // Scan uploads once
+  const uploadedLocalFiles = fs.existsSync(UPLOADS_DIR)
+    ? fs.readdirSync(UPLOADS_DIR).filter((f) => /\.(jpg|jpeg|png|gif|webp)$/i.test(f))
+    : [];
+  safeLog(`📁 uploads: [${uploadedLocalFiles.join(", ") || "none"}]  passed-in images: ${images.length}`);
+
+  // Safe Ken Burns strings — no on/d/random math (Windows FFmpeg compatible)
+  const motionStyles = [
+    { label: "zoom-in A", filter: "zoompan=z='min(zoom+0.0015,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=180:s=1080x1920:fps=30" },
+    { label: "zoom-in B", filter: "zoompan=z='min(zoom+0.0012,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=180:s=1080x1920:fps=30" },
+    { label: "zoom-in C", filter: "zoompan=z='min(zoom+0.0018,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=180:s=1080x1920:fps=30" },
+    { label: "zoom-in A", filter: "zoompan=z='min(zoom+0.0015,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=180:s=1080x1920:fps=30" },
+    { label: "zoom-in B", filter: "zoompan=z='min(zoom+0.0012,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=180:s=1080x1920:fps=30" },
+  ];
+
+  // ── Per-scene render ──────────────────────────────────────────────
   const sceneFiles = [];
 
   for (let i = 0; i < script.length; i++) {
-    const caption = escapeDrawTextValue(script[i]);
+    const captionLines = buildCaptionLines(script[i]);
     const sceneFile = path.join(workDir, `scene-${String(i + 1).padStart(2, "0")}.mp4`);
     sceneFiles.push(sceneFile);
 
-    const vfParts = [
-      "drawbox=x=0:y=0:w=1080:h=1920:color=black@0.10:t=fill",
-      "drawbox=x=70:y=610:w=940:h=520:color=black@0.62:t=fill",
-      `drawtext=${fontFile ? `fontfile=${fontFile.replace(/\\/g, "/")}:` : ""}text='ZYNKRO':fontcolor=yellow:fontsize=70:x=(w-text_w)/2:y=135`,
-      `drawtext=${fontFile ? `fontfile=${fontFile.replace(/\\/g, "/")}:` : ""}text='Dating for single parents':fontcolor=white:fontsize=34:x=(w-text_w)/2:y=220`,
-      `drawtext=${fontFile ? `fontfile=${fontFile.replace(/\\/g, "/")}:` : ""}text='${caption}':fontcolor=white:fontsize=46:x=(w-text_w)/2:y=760:box=1:boxcolor=black@0.0:line_spacing=12`,
-      `drawtext=${fontFile ? `fontfile=${fontFile.replace(/\\/g, "/")}:` : ""}text='Scene ${i + 1} of ${script.length}':fontcolor=yellow:fontsize=34:x=(w-text_w)/2:y=1215`,
-      `drawtext=${fontFile ? `fontfile=${fontFile.replace(/\\/g, "/")}:` : ""}text='DOWNLOAD  MATCH  CONNECT':fontcolor=white:fontsize=38:x=(w-text_w)/2:y=1700`
+    // Resolve local image (priority: passed-in images → adData scenes → adData reference → uploads fallback)
+    const candidateUrls = [
+      images[i]?.imageUrl, images[i]?.image,
+      adData?.scenes?.[i]?.imageUrl, adData?.scenes?.[i]?.image,
+      adData?.referenceImageUrl, adData?.uploadedReference?.imageUrl,
+    ];
+    let localImagePath = candidateUrls.map(resolveLocalImagePath).find(Boolean) || null;
+    if (!localImagePath && uploadedLocalFiles.length > 0) {
+      const fname = uploadedLocalFiles[i % uploadedLocalFiles.length];
+      const fpath = path.join(UPLOADS_DIR, fname);
+      if (fs.existsSync(fpath)) localImagePath = fpath;
+    }
+
+    const motion = motionStyles[i % motionStyles.length];
+    safeLog(`🎞 Scene ${i + 1}/${script.length}`);
+    safeLog(`   image   : ${localImagePath ? path.basename(localImagePath) : "(color background)"}`);
+    safeLog(`   motion  : ${motion.label}`);
+    safeLog(`   caption : [${captionLines.join(" / ")}]`);
+    safeLog(`   output  : ${path.basename(sceneFile)}`);
+
+    // Fade: first scene fades in, last scene fades out; middle scenes let xfade handle it
+    const fadeIn  = i === 0                    ? `fade=t=in:st=0:d=0.5`                     : null;
+    const fadeOut = i === script.length - 1    ? `fade=t=out:st=${SCENE_DUR - 0.5}:d=0.5`   : null;
+    const fadeParts = [fadeIn, fadeOut].filter(Boolean);
+
+    // Shared text overlays (both image and color paths)
+    const textOverlays = [
+      // ── top logo bar ──
+      `drawbox=x=0:y=0:w=1080:h=200:color=black@0.58:t=fill`,
+      `drawbox=x=80:y=195:w=920:h=3:color=0xfacc15@0.9:t=fill`,
+      `drawtext=${fp}text='${escapeFfmpegText(overlayBrandName)}':fontcolor=yellow:fontsize=52:x=(w-text_w)/2:y=72`,
+      `drawtext=${fp}text='${escapeFfmpegText(overlayTagline)}':fontcolor=0xd1d5db:fontsize=22:x=(w-text_w)/2:y=138`,
+      // ── lower-third caption bar ──
+      `drawbox=x=0:y=1590:w=1080:h=330:color=black@0.65:t=fill`,
+      ...captionLines.map((line, idx) =>
+        `drawtext=${fp}text='${escapeFfmpegText(line)}':fontcolor=white:fontsize=32:x=(w-text_w)/2:y=${1618 + idx * 52}`
+      ),
+      `drawtext=${fp}text='${overlayCTA}':fontcolor=yellow:fontsize=36:x=(w-text_w)/2:y=1856`,
     ];
 
-    const color = i % 2 === 0 ? "0x090914" : "0x111827";
+    let ffArgs;
 
-    await runFfmpegSafe([
-      "-y",
-      "-f", "lavfi",
-      "-i", `color=c=${color}:s=1080x1920:d=${durationPerScene}`,
-      "-vf", vfParts.join(","),
-      "-c:v", "libx264",
-      "-pix_fmt", "yuv420p",
-      "-r", "30",
-      "-movflags", "+faststart",
-      sceneFile
-    ], `scene ${i + 1}`, 45000);
+    if (localImagePath) {
+      const vfParts = [
+        `scale=1080:1920:force_original_aspect_ratio=increase`,
+        `crop=1080:1920`,
+        `setsar=1`,
+        motion.filter,
+        ...textOverlays,
+        ...fadeParts,
+      ];
+
+      ffArgs = [
+        "-y",
+        "-loop", "1", "-framerate", "30",
+        "-i", localImagePath,
+        "-vf", vfParts.join(","),
+        "-t", String(SCENE_DUR),
+        "-c:v", "libx264", "-preset", "fast",
+        "-pix_fmt", "yuv420p", "-r", "30",
+        "-movflags", "+faststart",
+        sceneFile,
+      ];
+      await runFfmpegSafe(ffArgs, `scene ${i + 1} [kenburns]`, 90000);
+    } else {
+      // Color background fallback
+      const color = i % 2 === 0 ? "0x090914" : "0x111827";
+      const vfParts = [...textOverlays, ...fadeParts];
+
+      ffArgs = [
+        "-y",
+        "-f", "lavfi", "-i", `color=c=${color}:s=1080x1920:d=${SCENE_DUR}`,
+        "-vf", vfParts.join(","),
+        "-c:v", "libx264", "-preset", "fast",
+        "-pix_fmt", "yuv420p", "-r", "30",
+        "-movflags", "+faststart",
+        sceneFile,
+      ];
+      await runFfmpegSafe(ffArgs, `scene ${i + 1} [color]`, 45000);
+    }
   }
 
-  const concatList = path.join(workDir, "concat.txt");
-  fs.writeFileSync(
-    concatList,
-    sceneFiles.map((file) => `file '${file.replace(/\\/g, "/").replace(/'/g, "'\\''")}'`).join("\n"),
-    "utf8"
-  );
+  // ── Final pass: xfade dissolve chain ────────────────────────────
+  safeLog(`🔗 Final pass: xfade dissolves (${script.length} scenes → ${totalDuration}s)`);
 
-  await runFfmpegSafe([
-    "-y",
-    "-f", "concat",
-    "-safe", "0",
-    "-i", concatList,
-    "-c", "copy",
-    "-movflags", "+faststart",
-    outputPath
-  ], "concat final", 45000);
+  const finalArgs = ["-y"];
+  sceneFiles.forEach((f) => finalArgs.push("-i", f));
 
-  safeLog("✅ SAFE MP4 render complete:", outputFile);
+  if (script.length === 1) {
+    // Single scene — just copy
+    finalArgs.push("-c", "copy", "-movflags", "+faststart", outputPath);
+    await runFfmpegSafe(finalArgs, "final copy", 30000);
+  } else {
+    // Build xfade chain: [A][B]xfade=fade:dur:offset[xf1]; [xf1][C]xfade=...[xf2]; ...
+    const xfParts = [];
+    for (let i = 1; i < script.length; i++) {
+      const offset = (i * (SCENE_DUR - XFADE_DUR)).toFixed(2);
+      const inA  = i === 1 ? "[0:v]" : `[xf${i - 1}]`;
+      const inB  = `[${i}:v]`;
+      const out  = i === script.length - 1 ? "[vout]" : `[xf${i}]`;
+      xfParts.push(`${inA}${inB}xfade=transition=fade:duration=${XFADE_DUR}:offset=${offset}${out}`);
+    }
+    safeLog("   xfade chain:", xfParts.join(" ; "));
+
+    finalArgs.push(
+      "-filter_complex", xfParts.join(";"),
+      "-map", "[vout]",
+      "-c:v", "libx264", "-preset", "fast",
+      "-pix_fmt", "yuv420p", "-r", "30",
+      "-movflags", "+faststart",
+      outputPath
+    );
+    await runFfmpegSafe(finalArgs, "xfade dissolve pass", 180000);
+  }
+
+  safeLog(`✅ CINEMATIC MP4 complete: ${outputFile}  (${totalDuration}s)`);
+  safeLog(`📂 Output path: ${outputPath}`);
 
   return {
     success: true,
-    message: "✅ Zynkro MP4 video ad created with safe renderer.",
+    message: `✅ ${overlayBrandName} cinematic MP4 created — Ken Burns + xfade dissolves.`,
     downloadUrl: outputUrl,
     videoUrl: outputUrl,
     fileName: outputFile,
     filePath: outputPath,
     duration: totalDuration,
-    voiceProvider: "Nova Safe FFmpeg Renderer",
-    renderMode: "safe-color-caption-mp4"
+    voiceProvider: "Nova Cinematic Renderer",
+    renderMode: "cinematic-kenburns-xfade",
   };
 }
 
@@ -635,7 +1012,7 @@ async function checkKlingStatus(taskId) {
 
 app.get("/", (req, res) => {
   analytics.apiHits++;
-  res.json({ success: true, message: "🚀 V-Stack Nova Brain running", backend: `http://localhost:${PORT}`, version: loadSettings().version, modules: ["Settings", "Zynkro Ad Studio", "Pro Images", "Safe Real MP4 Download", "Anime Studio AI", "Kling Render Engine", "n8n", "Analytics"] });
+  res.json({ success: true, message: "🚀 Zyverion AI Nova Brain running", backend: `http://localhost:${PORT}`, version: loadSettings().version, modules: ["Settings", "Zyverion Ad Studio", "Pro Images", "Safe Real MP4 Download", "Anime Studio AI", "Kling Render Engine", "n8n", "Analytics"] });
 });
 
 app.get("/api/settings", (req, res) => {
@@ -648,6 +1025,38 @@ app.post("/api/settings", (req, res) => {
   const updated = { ...loadSettings(), ...req.body };
   saveSettings(updated);
   res.json({ success: true, settings: updated });
+});
+
+// ================================
+// UPLOAD REFERENCE IMAGE
+// ================================
+
+app.post("/api/upload-reference", (req, res) => {
+  try {
+    analytics.apiHits++;
+    const { fileName, mimeType, base64 } = req.body;
+    if (!base64 || !fileName) return res.status(400).json({ success: false, error: "Missing fileName or base64." });
+
+    safeLog("📤 Upload reference image:", fileName, "type:", mimeType);
+    if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+
+    const ext = path.extname(fileName) || ".jpg";
+    const safeName = `ref-${Date.now()}${ext}`;
+    const filePath = path.join(UPLOADS_DIR, safeName);
+
+    const b64data = base64.includes(",") ? base64.split(",")[1] : base64;
+    fs.writeFileSync(filePath, Buffer.from(b64data, "base64"));
+
+    const imageUrl = `http://localhost:${PORT}/uploads/${safeName}`;
+    safeLog("✅ Reference image saved:", filePath);
+    safeLog("🔗 Accessible at:", imageUrl);
+
+    res.json({ success: true, imageUrl, referenceImageUrl: imageUrl, fileName: safeName, filePath });
+  } catch (err) {
+    analytics.errors++;
+    safeLog("UPLOAD REFERENCE ERROR:", err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
 // ================================
@@ -668,7 +1077,8 @@ function handleGenerateAd(req, res) {
     const { idea, optionId } = req.body;
     if (!idea) return res.status(400).json({ success: false, error: "Missing idea." });
 
-    const adOptions = buildZynkroAdOptions(idea);
+    const brand = detectBrand(idea);
+    const adOptions = buildAdOptions(idea, brand);
     const selected = adOptions.find((option) => option.id === optionId) || pick(adOptions);
     const scenes = buildScenes(selected.script);
 
@@ -678,21 +1088,20 @@ function handleGenerateAd(req, res) {
       onScreenText: line.length > 70 ? `${line.slice(0, 67)}...` : line
     }));
 
-    const hashtags = ["#Zynkro", "#SingleParents", "#DatingApp", "#SingleParentDating", "#RealConnection", "#DatingWithKids"];
-
     analytics.adsCreated++;
 
     res.json({
       success: true,
       idea,
-      brand: "Zynkro",
+      brand: brand.brandName,
+      brandProfile: brand,
       selectedOption: selected,
       adOptions,
       script: selected.script,
       scenes,
       captions,
-      hashtags,
-      cta: "Download Zynkro and start meeting people who understand real life."
+      hashtags: brand.hashtags,
+      cta: brand.CTA
     });
   } catch (err) {
     analytics.errors++;
@@ -703,37 +1112,63 @@ function handleGenerateAd(req, res) {
 app.post("/api/pro/full-ad", async (req, res) => {
   try {
     analytics.apiHits++;
-    const { idea, optionId } = req.body;
+    const { idea, optionId, referenceImageUrl, imageMode = "mixed" } = req.body;
     if (!idea) return res.status(400).json({ success: false, error: "Missing idea." });
 
-    safeLog("🚀 Full package requested");
-    const adOptions = buildZynkroAdOptions(idea);
+    safeLog("🚀 FULL PACKAGE START");
+    const settings = loadSettings();
+
+    // Step 1 — detect brand + build ad options
+    const brand = detectBrand(idea);
+    const adOptions = buildAdOptions(idea, brand);
     const selected = adOptions.find((o) => o.id === optionId) || pick(adOptions);
+    safeLog("📋 Brand:", brand.brandName, "| Industry:", brand.industry);
+    safeLog("📋 Selected campaign:", selected.id, "—", selected.title);
+
     const scenes = buildScenes(selected.script);
-    const adData = { idea, brand: "Zynkro", selectedOption: selected, script: selected.script, scenes };
+    const adData = {
+      idea,
+      brand: brand.brandName,
+      brandProfile: brand,
+      selectedOption: selected,
+      adOptions,
+      script: selected.script,
+      scenes,
+      referenceImageUrl: referenceImageUrl || "",
+      uploadedReference: referenceImageUrl ? { imageUrl: referenceImageUrl, referenceImageUrl } : null,
+    };
 
-    const proImages = scenes.map((scene, index) => ({
-      sceneNumber: index + 1,
-      text: scene.text,
-      scene: scene.text,
-      imageUrl: "https://placehold.co/1080x1920/020617/facc15/png?text=Zynkro+Scene",
-      provider: "placeholder-safe",
-      prompt: buildZynkroImagePrompt(scene.text, index)
-    }));
+    // Step 2 — resolve images via shared helper (supports reference | random | mixed)
+    const proImages = await resolveProImages(scenes, { imageMode, referenceImageUrl, settings, brand });
+    safeLog(`🎬 Images passed to renderer: ${proImages.map((img) => img.provider).join(", ")}`);
 
+    // Step 3 — same as /api/pro/generate-video-clips
     const proVideoClips = scenes.map((scene, index) => ({
       sceneNumber: index + 1,
-      text: scene.text,
+      text: sceneToText(scene),
       duration: 6,
-      videoPrompt: buildZynkroVideoPrompt(scene.text, index),
-      provider: loadSettings().videoProvider || "local-mp4",
-      status: "ready"
+      videoPrompt: buildVideoPrompt(sceneToText(scene), index, brand),
+      provider: settings.videoProvider || "local-mp4",
+      status: "ready",
     }));
 
-    const finalVideo = await renderLocalMp4({ adData, titlePrefix: "zynkro-full-ad" });
+    // Step 4 — same as /api/render-pro-video: pass images explicitly
+    const finalVideo = await renderLocalMp4({
+      adData,
+      titlePrefix: "zyverion-full-ad",
+      images: proImages,
+    });
     analytics.videosRendered++;
+    safeLog(`📂 Final MP4: ${finalVideo.filePath}`);
 
-    res.json({ success: true, message: "🚀 Full Zynkro ad package created with downloadable MP4.", adData, finalVideo, proImages, proVideoClips });
+    res.json({
+      success: true,
+      message: `🚀 Full ${brand.brandName} ad package created with downloadable MP4.`,
+      adData,
+      finalVideo,
+      proImages,
+      proVideoClips,
+    });
   } catch (err) {
     analytics.errors++;
     safeLog("FULL AD ERROR:", err.message);
@@ -753,19 +1188,21 @@ app.post("/api/export/video-plan", (req, res) => {
 
     const exportId = Date.now();
     const scenes = adData.scenes?.length ? adData.scenes : buildScenes(adData.script || []);
+    const brand = adData.brandProfile || detectBrand(adData.idea || "");
 
     const videoPlan = {
       exportId,
-      brand: "Zynkro",
-      title: adData.idea || "Zynkro Ad",
+      brand: brand.brandName,
+      brandProfile: brand,
+      title: adData.idea || `${brand.brandName} Ad`,
       selectedOption: adData.selectedOption || null,
       format: "vertical",
       size: "1080x1920",
       duration: "30 seconds",
       script: adData.script || [],
-      scenes: scenes.map((scene, index) => ({ ...scene, imagePrompt: buildZynkroImagePrompt(sceneToText(scene), index), videoPrompt: buildZynkroVideoPrompt(sceneToText(scene), index) })),
+      scenes: scenes.map((scene, index) => ({ ...scene, imagePrompt: buildImagePrompt(sceneToText(scene), index, brand), videoPrompt: buildVideoPrompt(sceneToText(scene), index, brand) })),
       captions: adData.captions || [],
-      hashtags: adData.hashtags || ["#Zynkro", "#SingleParents", "#DatingApp"],
+      hashtags: adData.hashtags || brand.hashtags,
       status: "video-plan-created"
     };
 
@@ -781,33 +1218,20 @@ app.post("/api/export/video-plan", (req, res) => {
 app.post("/api/pro/generate-images", async (req, res) => {
   try {
     analytics.apiHits++;
-    const { adData } = req.body;
+    const { adData, imageMode = "mixed", referenceImageUrl = "" } = req.body;
     if (!adData) return res.status(400).json({ success: false, error: "Missing adData." });
 
     const settings = loadSettings();
     const scenes = adData.scenes?.length ? adData.scenes : buildScenes(adData.script || []);
-    safeLog("🖼️ Generating Zynkro image prompts/assets:", scenes.length);
+    const brand = adData.brandProfile || detectBrand(adData.idea || "");
+    safeLog("🖼️ Pro images:", scenes.length, "scenes  imageMode:", imageMode, "brand:", brand.brandName);
 
-    const images = [];
-    for (let i = 0; i < scenes.length; i++) {
-      const text = sceneToText(scenes[i]);
-      const prompt = buildZynkroImagePrompt(text, i);
-      let imageUrl = null;
-
-      if (settings.imageProvider === "openai" && settings.openaiApiKey) {
-        imageUrl = await generateOpenAIImage(prompt, i);
-      }
-
-      images.push({
-        sceneNumber: i + 1,
-        text,
-        scene: text,
-        provider: imageUrl ? "openai" : "placeholder-safe",
-        imageUrl: imageUrl || `https://placehold.co/1080x1920/020617/facc15/png?text=Zynkro+Scene+${i + 1}`,
-        prompt,
-        note: imageUrl ? "Real OpenAI image generated." : "Placeholder image. Add OpenAI key and set imageProvider=openai for real image generation."
-      });
-    }
+    const images = await resolveProImages(scenes, {
+      imageMode,
+      referenceImageUrl: referenceImageUrl || adData.referenceImageUrl || "",
+      settings,
+      brand,
+    });
 
     analytics.proImagesCreated += images.length;
     res.json({ success: true, provider: settings.imageProvider || "placeholder-safe", images });
@@ -826,7 +1250,7 @@ app.post("/api/generate-pro-images", async (req, res) => {
 
     const images = scenes.map((scene, index) => {
       const text = sceneToText(scene);
-      return { sceneNumber: index + 1, text, scene: text, provider: "placeholder-safe", imageUrl: `https://placehold.co/1080x1920/020617/facc15/png?text=Zynkro+Scene+${index + 1}`, prompt: buildZynkroImagePrompt(text, index), note: "Fallback placeholder image." };
+      return { sceneNumber: index + 1, text, scene: text, provider: "placeholder-safe", imageUrl: `https://placehold.co/1080x1920/020617/facc15/png?text=Scene+${index + 1}`, prompt: buildImagePrompt(text, index, null), note: "Fallback placeholder image." };
     });
 
     analytics.proImagesCreated += images.length;
@@ -844,9 +1268,10 @@ app.post("/api/pro/generate-video-clips", (req, res) => {
     if (!adData) return res.status(400).json({ success: false, error: "Missing adData." });
 
     const scenes = adData.scenes?.length ? adData.scenes : buildScenes(adData.script || []);
+    const brand = adData.brandProfile || detectBrand(adData.idea || "");
     const clips = scenes.map((scene, index) => {
       const text = sceneToText(scene);
-      return { sceneNumber: index + 1, text, duration: scene.duration || 6, videoPrompt: buildZynkroVideoPrompt(text, index), provider: loadSettings().videoProvider || "local-mp4", status: "ready" };
+      return { sceneNumber: index + 1, text, duration: scene.duration || 6, videoPrompt: buildVideoPrompt(text, index, brand), provider: loadSettings().videoProvider || "local-mp4", status: "ready" };
     });
 
     analytics.proVideoClipsCreated += clips.length;
@@ -879,12 +1304,15 @@ app.post("/api/render-pro-video", async (req, res) => {
     analytics.apiHits++;
     const fallbackAdData = {
       script: req.body.script || [],
-      scenes: req.body.images?.map((img) => ({ text: img.text || img.scene || img.prompt || "Generated Zynkro ad scene", duration: 6 })) || []
+      scenes: req.body.images?.map((img) => ({ text: img.text || img.scene || img.prompt || "Ad scene", duration: 6 })) || []
     };
 
-    const result = await renderLocalMp4({ adData: req.body.adData || fallbackAdData, titlePrefix: "zynkro-pro-ad" });
+    const images = req.body.images || [];
+    safeLog(`🎬 render-pro-video: ${images.length} image(s) passed, adData.script: ${(req.body.adData || fallbackAdData)?.script?.length || 0} lines`);
+    images.forEach((img, idx) => safeLog(`  img[${idx}]: ${img?.imageUrl || "no url"}`));
+    const result = await renderLocalMp4({ adData: req.body.adData || fallbackAdData, titlePrefix: "zynkro-pro-ad", images });
     analytics.videosRendered++;
-    res.json({ ...result, message: "🔥 Zynkro Pro MP4 video ad created and ready to download." });
+    res.json({ ...result, message: "🔥 Pro MP4 video ad created and ready to download." });
   } catch (err) {
     analytics.errors++;
     safeLog("RENDER PRO VIDEO ERROR:", err.message);
@@ -903,7 +1331,7 @@ app.post("/api/ai", async (req, res) => {
     if (!prompt) return res.status(400).json({ success: false, error: "Missing prompt." });
 
     const openai = getOpenAIClient();
-    const response = await openai.chat.completions.create({ model: "gpt-4o-mini", messages: [{ role: "system", content: "You are Nova Brain inside V-Stack." }, { role: "user", content: prompt }], temperature: 0.9 });
+    const response = await openai.chat.completions.create({ model: "gpt-4o-mini", messages: [{ role: "system", content: "You are Nova Brain inside Zyverion." }, { role: "user", content: prompt }], temperature: 0.9 });
     res.json({ success: true, result: response.choices[0].message.content });
   } catch (err) {
     analytics.errors++;
@@ -914,27 +1342,81 @@ app.post("/api/ai", async (req, res) => {
 app.post("/api/anime-studio", async (req, res) => {
   try {
     analytics.apiHits++;
-    const { idea, animeType, animeStyle } = req.body;
+    const { idea, animeType, animeStyle, characterRefs, projectId } = req.body;
     if (!idea) return res.status(400).json({ success: false, error: "Missing anime idea." });
 
-    let result = "";
+    const charContext = Array.isArray(characterRefs) && characterRefs.length
+      ? `Character references: ${characterRefs.join(" | ")}`
+      : "";
+
+    const fallbackPackage = {
+      title: "Nova Strike",
+      logline: idea,
+      episodeConcept: `A ${animeType || "Fight Scene"} episode. ${idea}`,
+      script: [
+        "The scene opens with an ominous silence.",
+        "The hero senses danger — the enemy appears.",
+        "Power awakens. The ground shakes.",
+        "The clash begins. Speed lines. Impact frames.",
+        "The dust clears. A cliffhanger ending."
+      ],
+      scenes: [
+        { sceneNumber: 1, description: "Opening cinematic shot", action: "Pan across the landscape", cameraAngle: "wide establishing shot", lighting: "golden hour" },
+        { sceneNumber: 2, description: "Hero senses danger", action: "Close-up of widening eyes", cameraAngle: "extreme close-up", lighting: "high contrast" },
+        { sceneNumber: 3, description: "Power awakens", action: "Energy explosion surrounds the hero", cameraAngle: "low angle looking up", lighting: "glowing energy light" },
+        { sceneNumber: 4, description: "Main clash begins", action: "Speed lines and impact frames", cameraAngle: "dynamic action tracking", lighting: "dramatic side lighting" },
+        { sceneNumber: 5, description: "Aftermath and cliffhanger", action: "Hero stands alone, enemy escapes", cameraAngle: "silhouette shot", lighting: "sunset backlight" }
+      ],
+      captions: ["The silence before the storm.", "Eyes that see through darkness.", "This power was always yours.", "No holding back now.", "This is not over yet."],
+      imagePrompts: Array.from({ length: 5 }, (_, i) => `Vertical 9:16 anime keyframe. Style: ${animeStyle || "modern cinematic shonen anime"}. Scene ${i + 1}: ${idea}. ${charContext} Dramatic lighting, glowing energy, sharp line art. No text.`),
+      videoPrompts: Array.from({ length: 5 }, (_, i) => `Vertical 9:16 cinematic anime video clip. Style: ${animeStyle || "modern cinematic shonen anime"}. Scene ${i + 1}: ${idea}. ${charContext} Full animation, dynamic camera, speed lines, smooth motion. TikTok Shorts ready.`),
+      musicVibe: "epic orchestral with taiko drums and electric guitar",
+      soundEffects: ["impact hit", "energy surge", "dramatic bass drop", "wind whoosh", "shatter glass"]
+    };
+
+    let parsed = null;
+    let rawResult = "";
     try {
       const openai = getOpenAIClient();
       const response = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
-          { role: "system", content: "You are Anime Studio AI. Create cinematic 30-second anime packages for TikTok, Reels, and Shorts." },
-          { role: "user", content: `Create a full 30-second anime clip package. Anime Type: ${animeType || "Fight Scene"}. Anime Style: ${animeStyle || "modern cinematic shonen anime"}. Idea: ${idea}. Return title, logline, 30-second script, 5-scene breakdown, character notes, camera directions, Kling prompts, captions, SFX, music vibe, export notes.` }
+          {
+            role: "system",
+            content: "You are Anime Studio AI. Create cinematic 30-second anime packages for TikTok, Reels, and Shorts. Return ONLY valid JSON — no markdown, no extra text."
+          },
+          {
+            role: "user",
+            content: `Create a full 30-second anime clip package in JSON format. Anime Type: ${animeType || "Fight Scene"}. Anime Style: ${animeStyle || "modern cinematic shonen anime"}. Idea: ${idea}. ${charContext} Return JSON with exactly these fields: title (string), logline (string), episodeConcept (string), script (array of 5 strings), scenes (array of 5 objects each with sceneNumber number, description string, action string, cameraAngle string, lighting string), captions (array of 5 strings), imagePrompts (array of 5 vertical 9:16 anime keyframe prompt strings each including the character refs if provided), videoPrompts (array of 5 vertical 9:16 cinematic anime video prompt strings), musicVibe (string), soundEffects (array of 3-5 strings).`
+          }
         ],
-        temperature: 1
+        temperature: 0.9,
+        response_format: { type: "json_object" }
       });
-      result = response.choices[0].message.content;
-    } catch {
-      result = `🎬 Anime Title: Nova Strike\n\nIdea: ${idea}\n\nScene 1 opening cinematic. Scene 2 threat appears. Scene 3 power awakens. Scene 4 main clash. Scene 5 cliffhanger. Vertical 9:16, 30 seconds.`;
+      rawResult = response.choices[0].message.content;
+      parsed = JSON.parse(rawResult);
+    } catch (gptErr) {
+      safeLog("ANIME STUDIO GPT ERROR:", gptErr.message);
+      parsed = fallbackPackage;
+      rawResult = JSON.stringify(fallbackPackage, null, 2);
     }
 
+    // Ensure all required arrays exist and have 5 entries
+    const pkg = {
+      title: parsed.title || fallbackPackage.title,
+      logline: parsed.logline || fallbackPackage.logline,
+      episodeConcept: parsed.episodeConcept || fallbackPackage.episodeConcept,
+      script: (parsed.script || fallbackPackage.script).slice(0, 5),
+      scenes: (parsed.scenes || fallbackPackage.scenes).slice(0, 5),
+      captions: (parsed.captions || fallbackPackage.captions).slice(0, 5),
+      imagePrompts: (parsed.imagePrompts || fallbackPackage.imagePrompts).slice(0, 5),
+      videoPrompts: (parsed.videoPrompts || fallbackPackage.videoPrompts).slice(0, 5),
+      musicVibe: parsed.musicVibe || fallbackPackage.musicVibe,
+      soundEffects: parsed.soundEffects || fallbackPackage.soundEffects,
+    };
+
     analytics.animeGenerations++;
-    res.json({ success: true, result });
+    res.json({ success: true, result: rawResult, ...pkg });
   } catch (err) {
     analytics.errors++;
     res.status(500).json({ success: false, error: err.message });
@@ -979,6 +1461,231 @@ app.post("/api/anime/generate-video-clips", (req, res) => {
     res.json({ success: true, provider: loadSettings().videoProvider || "kling", clips });
   } catch (err) {
     analytics.errors++;
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post("/api/anime/generate-images", async (req, res) => {
+  try {
+    analytics.apiHits++;
+    const { scenes, animeStyle, characterRefs, visualStylePrompt } = req.body;
+    if (!scenes || !scenes.length) return res.status(400).json({ success: false, error: "Missing scenes." });
+
+    const settings = loadSettings();
+    const charContext = Array.isArray(characterRefs) && characterRefs.length
+      ? characterRefs.join(" | ")
+      : "";
+    const styleBase = animeStyle || "modern cinematic shonen anime";
+    const vsPrompt = visualStylePrompt || "";
+
+    const uploadedFiles = fs.existsSync(UPLOADS_DIR)
+      ? fs.readdirSync(UPLOADS_DIR).filter((f) => /\.(jpg|jpeg|png|gif|webp)$/i.test(f))
+      : [];
+    const canOpenAI = settings.imageProvider === "openai" && !!settings.openaiApiKey;
+    safeLog(`🎌 anime/generate-images: ${scenes.length} scenes  canOpenAI: ${canOpenAI}  charRefs: ${charContext ? "yes" : "no"}`);
+
+    const images = [];
+    for (let i = 0; i < scenes.length; i++) {
+      const raw = sceneToText(scenes[i]);
+      const prompt = scenes[i]?.imagePrompt || `Vertical 9:16 anime keyframe. Style: ${styleBase}. ${vsPrompt ? vsPrompt + "." : ""} Scene: ${raw}. ${charContext ? "Characters: " + charContext + "." : ""} Detailed anime art, dramatic lighting, dynamic pose, glowing energy effects, cinematic composition. No text on image.`;
+      let imageUrl = null;
+
+      // Priority: OpenAI first → uploads fallback → placeholder
+      if (canOpenAI) {
+        imageUrl = await generateOpenAIImage(prompt, i);
+        safeLog(`🤖 Anime scene ${i + 1}: OpenAI → ${imageUrl ? "OK" : "FAILED"}`);
+      }
+      if (!imageUrl && uploadedFiles.length > 0) {
+        const fname = uploadedFiles[i % uploadedFiles.length];
+        imageUrl = `http://localhost:${PORT}/uploads/${fname}`;
+        safeLog(`📁 Anime scene ${i + 1}: uploads fallback → ${fname}`);
+      }
+
+      const isOpenAI  = !!imageUrl && imageUrl.includes("/exports/");
+      const isUpload  = !!imageUrl && imageUrl.includes("/uploads/");
+      images.push({
+        sceneNumber: i + 1,
+        text: raw,
+        imageUrl: imageUrl || `https://placehold.co/1080x1920/020617/38bdf8/png?text=Anime+Scene+${i + 1}`,
+        prompt,
+        provider: isOpenAI ? "openai" : isUpload ? "uploaded-local" : "placeholder",
+      });
+    }
+
+    analytics.proImagesCreated += images.length;
+    res.json({ success: true, images });
+  } catch (err) {
+    analytics.errors++;
+    safeLog("ANIME GENERATE IMAGES ERROR:", err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ================================
+// ANIME PROJECTS + NEW ROUTES
+// ================================
+
+app.post("/api/anime/random-prompt", (req, res) => {
+  try {
+    analytics.apiHits++;
+    const g   = req.body.genre        || pick(ANIME_GENRES);
+    const m   = req.body.mood         || pick(ANIME_MOODS);
+    const ft  = req.body.fightType    || pick(ANIME_FIGHT_TYPES);
+    const pt  = req.body.powerType    || pick(ANIME_POWER_TYPES);
+    const loc = req.body.location     || pick(ANIME_LOCATIONS);
+    const vt  = req.body.villainType  || pick(ANIME_VILLAIN_TYPES);
+    const eh  = req.body.emotionalHook || pick(ANIME_EMOTIONAL_HOOKS);
+
+    const idea = `A ${m} ${g} scene. A hero with ${pt} powers confronts a ${vt} in ${loc}. The battle is a ${ft}. The emotional core: ${eh}.`;
+    res.json({ success: true, idea, params: { genre: g, mood: m, fightType: ft, powerType: pt, location: loc, villainType: vt, emotionalHook: eh } });
+  } catch (err) {
+    analytics.errors++;
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get("/api/anime/projects", (req, res) => {
+  try {
+    analytics.apiHits++;
+    res.json({ success: true, projects: loadAnimeProjects() });
+  } catch (err) {
+    analytics.errors++;
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post("/api/anime/projects", (req, res) => {
+  try {
+    analytics.apiHits++;
+    const { title, animeStyle, genre, worldDescription, mainCharacters, visualStylePrompt } = req.body;
+    if (!title) return res.status(400).json({ success: false, error: "Missing title." });
+
+    const projects = loadAnimeProjects();
+    const now = new Date().toISOString();
+    const chars = mainCharacters || [];
+    const project = {
+      id: `anime-${Date.now()}`,
+      title,
+      animeStyle: animeStyle || "modern cinematic shonen anime",
+      genre: genre || "shonen",
+      worldDescription: worldDescription || "",
+      mainCharacters: chars,
+      characterReferencePrompts: chars.map((c) => c.referencePrompt).filter(Boolean),
+      visualStylePrompt: visualStylePrompt || "",
+      episodes: [],
+      createdAt: now,
+      updatedAt: now,
+    };
+    projects.push(project);
+    saveAnimeProjects(projects);
+    safeLog(`📁 Anime project created: ${project.id} "${title}"`);
+    res.json({ success: true, project });
+  } catch (err) {
+    analytics.errors++;
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get("/api/anime/projects/:id", (req, res) => {
+  try {
+    analytics.apiHits++;
+    const project = loadAnimeProjects().find((p) => p.id === req.params.id);
+    if (!project) return res.status(404).json({ success: false, error: "Project not found." });
+    res.json({ success: true, project });
+  } catch (err) {
+    analytics.errors++;
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.delete("/api/anime/projects/:id", (req, res) => {
+  try {
+    analytics.apiHits++;
+    const all = loadAnimeProjects();
+    const filtered = all.filter((p) => p.id !== req.params.id);
+    if (filtered.length === all.length) return res.status(404).json({ success: false, error: "Project not found." });
+    saveAnimeProjects(filtered);
+    res.json({ success: true, message: "Project deleted." });
+  } catch (err) {
+    analytics.errors++;
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post("/api/anime/project/:id/add-episode", async (req, res) => {
+  try {
+    analytics.apiHits++;
+    const all = loadAnimeProjects();
+    const idx = all.findIndex((p) => p.id === req.params.id);
+    if (idx === -1) return res.status(404).json({ success: false, error: "Project not found." });
+
+    const project = all[idx];
+    const { idea, animeType } = req.body;
+    if (!idea) return res.status(400).json({ success: false, error: "Missing episode idea." });
+
+    const charContext = project.characterReferencePrompts.join(" | ");
+    const epNum = project.episodes.length + 1;
+
+    let epData = null;
+    try {
+      const openai = getOpenAIClient();
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: "You are Anime Studio AI. Create a new episode for an ongoing anime series. Keep characters consistent. Return ONLY valid JSON." },
+          { role: "user", content: `Series: "${project.title}". Style: ${project.animeStyle}. World: ${project.worldDescription || "anime universe"}. Characters: ${charContext || "original characters"}. New episode ${epNum} idea: ${idea}. Type: ${animeType || "Fight Scene"}. Return JSON with: title, logline, script (5 strings), scenes (5 objects: sceneNumber, description, action, cameraAngle, lighting), imagePrompts (5 strings, each including character refs and style), videoPrompts (5 strings), musicVibe, soundEffects (array).` }
+        ],
+        temperature: 0.9,
+        response_format: { type: "json_object" }
+      });
+      epData = JSON.parse(response.choices[0].message.content);
+    } catch {
+      epData = {
+        title: `${project.title} — Episode ${epNum}`,
+        logline: idea,
+        script: Array.from({ length: 5 }, (_, i) => `Scene ${i + 1}: ${idea}`),
+        scenes: Array.from({ length: 5 }, (_, i) => ({ sceneNumber: i + 1, description: idea, action: "cinematic action", cameraAngle: "dynamic", lighting: "dramatic" })),
+        imagePrompts: Array.from({ length: 5 }, (_, i) => `Vertical 9:16 anime keyframe. Style: ${project.animeStyle}. Scene ${i + 1}: ${idea}. ${charContext}`),
+        videoPrompts: Array.from({ length: 5 }, (_, i) => `Vertical 9:16 anime video. Style: ${project.animeStyle}. Scene ${i + 1}: ${idea}. ${charContext}`),
+        musicVibe: "epic orchestral",
+        soundEffects: ["impact", "energy surge", "dramatic hit"],
+      };
+    }
+
+    const episode = { episodeNumber: epNum, idea, animeType: animeType || "Fight Scene", ...epData, createdAt: new Date().toISOString() };
+    all[idx].episodes.push(episode);
+    all[idx].updatedAt = new Date().toISOString();
+    saveAnimeProjects(all);
+
+    res.json({ success: true, episode, project: all[idx] });
+  } catch (err) {
+    analytics.errors++;
+    safeLog("ADD EPISODE ERROR:", err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post("/api/anime/render-video", async (req, res) => {
+  try {
+    analytics.apiHits++;
+    const { scenes, title, images } = req.body;
+    if (!scenes || !scenes.length) return res.status(400).json({ success: false, error: "Missing scenes." });
+
+    const adData = {
+      script: scenes.map((s) => sceneToText(s)),
+      brandProfile: {
+        brandName: (title || "ANIME STUDIO").toUpperCase(),
+        industry: "anime",
+        CTA: "Stream Now",
+      },
+    };
+
+    const result = await renderLocalMp4({ adData, titlePrefix: "anime", images: images || [] });
+    analytics.videosRendered++;
+    res.json({ ...result, message: "🎌 Anime MP4 rendered successfully." });
+  } catch (err) {
+    analytics.errors++;
+    safeLog("ANIME RENDER VIDEO ERROR:", err.message);
     res.status(500).json({ success: false, error: err.message });
   }
 });
@@ -1082,7 +1789,7 @@ app.post("/api/n8n/run", async (req, res) => {
     const { workflowName, payload } = req.body;
     if (!settings.n8nWebhookUrl) return res.json({ success: false, workflowName, n8n: { success: false, message: "No n8n webhook URL saved in Settings." } });
 
-    const response = await fetch(settings.n8nWebhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workflowName, source: "V-Stack LLM", payload }) });
+    const response = await fetch(settings.n8nWebhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workflowName, source: "Zyverion AI", payload }) });
     const text = await response.text();
     let data = {};
     try { data = JSON.parse(text); } catch { data = { raw: text }; }
@@ -1139,7 +1846,7 @@ app.get("/api/help", (req, res) => {
 
 app.listen(PORT, () => {
   const settings = loadSettings();
-  console.log(`🚀 V-Stack Nova Brain running on http://localhost:${PORT}`);
+  console.log(`🚀 Zyverion AI Nova Brain running on http://localhost:${PORT}`);
   console.log("🧠 IMAGE PROVIDER:", settings.imageProvider);
   console.log("🎬 VIDEO PROVIDER:", settings.videoProvider);
   console.log("🔑 OPENAI KEY LOADED:", settings.openaiApiKey ? "YES" : "NO");
