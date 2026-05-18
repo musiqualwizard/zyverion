@@ -8,7 +8,28 @@
       "Bash(curl -s http://localhost:5000/api/anime/projects)",
       "Bash(python -m json.tool)",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(ping -n 3 127.0.0.1)",
+      "Bash(curl -s http://localhost:5000/)",
+      "PowerShell(Stop-Process *)",
+      "Bash(node *)",
+      "PowerShell(Get-NetTCPConnection *)",
+      "Bash(curl -s -X POST http://localhost:5000/api/zyverion/generate -H \"Content-Type: application/json\" -d '{\"idea\":\"Nova Fitness gym app\"}')",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('brand='+repr\\(d.get\\('brand',{}\\).get\\('brandName','?'\\)\\)+' industry='+repr\\(d.get\\('brand',{}\\).get\\('industry','?'\\)\\)\\)\")",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(list\\(d.keys\\(\\)\\)\\)\")",
+      "Bash(curl -sv -X POST http://localhost:5000/api/zyverion/generate -H \"Content-Type: application/json\" -d '{\"idea\":\"Nova Fitness gym app\"}')",
+      "Bash(curl -s -X POST http://localhost:5000/api/generate-ad -H \"Content-Type: application/json\" -d '{\"idea\":\"Nova Fitness gym app\"}')",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); b=d.get\\('brand',{}\\); print\\('brand='+repr\\(b.get\\('brandName','?'\\)\\)+' industry='+repr\\(b.get\\('industry','?'\\)\\)\\)\")",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(type\\(d.get\\('brand'\\)\\)\\); print\\(repr\\(d.get\\('brand'\\)\\)[:200]\\)\")",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(list\\(d.keys\\(\\)\\)\\); print\\('brand='+repr\\(d.get\\('brand'\\)\\)\\); print\\('industry='+repr\\(d.get\\('industry'\\)\\)\\)\")",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); bp=d.get\\('brandProfile',{}\\); print\\('brandName='+repr\\(bp.get\\('brandName','?'\\)\\)\\); print\\('industry='+repr\\(bp.get\\('industry','?'\\)\\)\\)\")",
+      "Bash(npx tsc *)",
+      "Bash(npx react-scripts *)",
+      "Bash(curl -s -X POST http://localhost:5000/api/upload-references -H \"Content-Type: application/json\" -d '{\"files\":[{\"fileName\":\"test1.jpg\",\"mimeType\":\"image/jpeg\",\"base64\":\"/9j/4AAQ\"},{\"fileName\":\"test2.png\",\"mimeType\":\"image/png\",\"base64\":\"iVBOR\"}]}')",
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('success='+str\\(d.get\\('success'\\)\\)\\); [print\\('  img'+str\\(i\\)+':',img.get\\('fileName'\\),img.get\\('imageUrl'\\)\\) for i,img in enumerate\\(d.get\\('images',[]\\)\\)]\")",
+      "Bash(curl -s -X POST http://localhost:5000/api/pro/generate-images -H \"Content-Type: application/json\" -d '{\"adData\":{\"idea\":\"Nova Fitness gym app\",\"script\":[\"Scene 1\",\"Scene 2\",\"Scene 3\"]},\"referenceImages\":[\"http://localhost:5000/uploads/ref-1779077645573-77fkx.jpg\",\"http://localhost:5000/uploads/ref-1779077645576-gxsjc.png\"],\"imageMode\":\"reference\"}')",
+      "Bash(python -c ' *)",
+      "Bash(git push *)"
     ]
   }
 }
